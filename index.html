@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form Studio 1 產品導覽</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: topic rail on the left; each topic is one landscape screen built as an image mosaic — no tabs or carousels inside a topic */
+:root{
+  --bg:#f6f5f3; --surface:#fff; --ink:#1b1f24; --muted:#4a525b; --faint:#6b7280; --line:#e5e2de;
+  --rail:#16181b; --rail-ink:#d9d5cf; --rail-dim:#7d838b;
+  --fs:#c2410c; --fs-hot:#e8590c; --fs-soft:#fbe6da; --rv:#33557a; --rv-soft:#e1e9f2;
+  --display:"Barlow Condensed","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink)}
+body{font-family:var(--body);font-size:15px;line-height:1.55;display:grid;grid-template-columns:256px minmax(0,1fr);height:100vh;overflow:hidden}
+button{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--fs);outline-offset:3px}
+h1,h2,h3{margin:0;font-family:var(--display);font-weight:700;line-height:1.08;text-wrap:balance}
+p{margin:0}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* rail */
+.rail{background:var(--rail);color:var(--rail-ink);display:flex;flex-direction:column;min-height:0}
+.rail-head{padding:22px 22px 14px;border-bottom:1px solid #2a2d31}
+.rail-head .k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#ff8a4c}
+.rail-head b{display:block;font-family:var(--display);font-size:28px;color:#fff;line-height:1.05;margin-top:4px}
+.rail-nav{flex:1;overflow:auto;padding:6px 10px 12px}
+.rail-group{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--rail-dim);padding:12px 12px 4px;text-transform:uppercase}
+.rail-btn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:7px 12px;min-height:36px;border:0;border-radius:9px;background:transparent;color:var(--rail-ink);cursor:pointer;font-size:14px;font-weight:500}
+.rail-btn .n{font-family:var(--mono);font-size:11px;color:var(--rail-dim);width:20px;flex:none}
+.rail-btn:hover{background:#22252a}
+.rail-btn[aria-current="true"]{background:#fff;color:var(--ink);font-weight:700}
+.rail-btn[aria-current="true"] .n{color:var(--fs)}
+.rail-foot{padding:12px 22px 16px;border-top:1px solid #2a2d31;font-size:11.5px;color:var(--rail-dim);line-height:1.5}
+
+/* stage */
+.stage{position:relative;min-width:0;height:100vh;overflow:hidden}
+.topic{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:28px 40px 18px;gap:18px}
+.topic.enter{animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.topic.enter{animation:none}}
+.t-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+.t-head .l{display:flex;flex-direction:column;gap:4px;max-width:900px}
+.eb{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--fs)}
+.t-head h2{font-size:clamp(28px,3vw,42px)}
+.t-head p{color:var(--muted);max-width:80ch}
+.t-body{min-height:0}
+.t-body.scroll{overflow:auto;padding-right:4px}
+.t-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line);padding-top:12px}
+.t-foot .prog{flex:1;height:3px;background:#e2dfdb;border-radius:2px;overflow:hidden;max-width:420px}
+.t-foot .prog i{display:block;height:100%;background:var(--fs)}
+.t-foot .ft-l{display:flex;align-items:center;gap:14px}.ft-logo{height:34px;width:auto;display:block}
+.p-logo{display:none;position:fixed;left:20px;bottom:18px;z-index:69;height:38px;width:auto;background:#fff;border-radius:8px;padding:5px 8px;box-shadow:0 4px 14px rgba(0,0,0,.08)}body.present .p-logo{display:block}
+.navpair{display:flex;gap:8px}
+.navpair button{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #cfcac4;background:#fff;cursor:pointer;font-weight:700;font-size:14px}
+.navpair button.next{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* mosaic tiles — every tile fills its grid cell, so tiles in a row share one height */
+.mosaic{height:100%;display:grid;gap:12px}
+.tile{position:relative;border-radius:16px;overflow:hidden;background:#15120f;min-height:0;min-width:0}
+.tile>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.tile.fit>img{object-fit:contain}
+.tile.light{background:#ece8e3}.tile.white{background:#fff}.tile.black{background:#000}
+.cap{position:absolute;left:0;right:0;bottom:0;padding:60px 20px 18px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82));color:#fff;display:flex;flex-direction:column;gap:4px}
+.cap b{font-size:22px;line-height:1.25}
+.cap span{font-size:15px;line-height:1.45;color:#ece7e1}
+.cap .mono{font-size:13px}
+.cap .big{font-family:var(--display);font-weight:600;font-size:40px;line-height:1;color:#ffb48a}
+.tagtop{position:absolute;left:14px;top:12px;font-family:var(--display);font-weight:700;font-size:26px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.pillw{position:absolute;left:12px;top:12px;font-size:13px;font-weight:700;background:rgba(255,255,255,.92);color:var(--ink);padding:3px 12px;border-radius:999px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.kpi .l{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--faint)}
+.kpi .v{font-family:var(--display);font-weight:600;font-size:24px;white-space:nowrap;line-height:1.1}
+.btn{font-size:15px;font-weight:700;padding:12px 22px;min-height:48px;border-radius:999px;border:0;background:var(--fs-hot);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.tagp{font-size:13px;font-weight:700;color:#9a3412;background:var(--fs-soft);padding:4px 12px;border-radius:999px}
+.tbar{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#e7e2dc}
+.tbar .r{display:grid;grid-template-columns:64px minmax(0,1fr) 62px;gap:8px;align-items:center}
+.tbar .b{height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.tbar .b i{display:block;height:100%}
+.ez{border-top:2px solid var(--ink);padding:10px 2px 0;display:flex;flex-direction:column;gap:2px}
+.ez span{font-size:13px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-family:var(--mono);font-size:12px;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:6px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);border-bottom:1px solid #f0ede9;font-size:14px}
+.kv span{padding:9px 16px}
+.acc{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.acc .im{position:relative;aspect-ratio:4/3;background:#fff;border-bottom:1px solid var(--line)}
+.acc .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px}
+.acc .im img.cover{object-fit:cover;padding:0}
+.acc .im .opt{position:absolute;left:12px;top:12px;font-size:12px;font-weight:700;color:#fff;background:var(--fs);padding:3px 10px;border-radius:999px;z-index:1}
+.acc .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.acc .bd b{font-size:16px}
+.acc .bd p{font-size:13px;color:var(--muted)}
+.acc ul{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:3px}
+@media (max-width:1000px){#famgrid,#famgrid2{grid-template-columns:minmax(0,1fr)!important}#famgrid2{grid-auto-rows:auto!important}#famgrid2 .tile{aspect-ratio:4/3}#specgrid{grid-template-columns:minmax(0,1fr)!important}#specgrid .tile{min-height:0!important;aspect-ratio:4/3}.kv{grid-template-columns:96px minmax(0,1fr)}.kv span{padding:8px 10px}}.kv span:first-child{color:var(--muted);font-weight:500}
+.cmp{display:grid;grid-template-columns:170px repeat(3,minmax(140px,1fr));border-top:1px solid #f0ede9;font-size:14px;font-variant-numeric:tabular-nums}
+.ttl{display:flex;align-items:baseline;gap:10px}.ttl .no{font-family:var(--mono);font-size:12px;color:var(--fs)}.ttl b{font-family:var(--display);font-size:24px}
+.cmp.grp{background:#f3f2f0;font-weight:700;color:var(--ink);font-size:13px;letter-spacing:.04em}.cmp.grp span{background:transparent!important;grid-column:1/-1;padding:8px 16px}
+.rt{display:inline-block;font-size:12.5px;font-weight:700;padding:2px 10px;border-radius:999px}.rt-a{background:var(--fs-soft);color:#9a3412}.rt-b{background:#e6ebf1;color:#33475e}.rt-c{background:#eceef1;color:#6b7280}
+.c2{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);border-top:1px solid #ece9e5}
+.c2>div{padding:14px 18px;min-width:0}.c2>div:nth-child(2){background:#fdf6f1}
+.c2 .lab{font-weight:700;font-size:15px}
+.c2 .it{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin:8px 0 2px}.c2 .it:first-child{margin-top:0}
+.c2 ul{margin:2px 0 0;padding-left:18px;font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.c2img{border-top:0}.c2img>div{background:#fff!important;display:flex;justify-content:center;align-items:flex-end;padding:18px 18px 10px}.c2img img{height:260px;width:auto;max-width:100%;object-fit:contain}
+@media (max-width:1000px){.c2img>div:first-child{display:none}.c2img img{height:150px}}
+.c2h{background:#1b1f24;color:#fff;font-weight:700;border-top:0}.c2h>div:nth-child(2){background:var(--fs)!important}
+@media (max-width:1000px){.c2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.c2 .lab{grid-column:1/-1;background:#f3f2f0;padding:8px 14px}.c2>div{padding:10px 12px}}
+.cmp4{grid-template-columns:150px repeat(3,minmax(110px,1fr))}
+.cmp span{padding:10px 16px}.cmp span:nth-child(2){background:#fdf6f1}
+.lrow{display:grid;grid-template-columns:140px minmax(0,1fr) minmax(0,1fr) 92px;border-top:1px solid #e9e6e2}
+.lrow>div{padding:9px 14px;font-size:13.5px;min-width:0}
+.lhead{background:#f3f2f0;border-top:0;font-weight:700;color:var(--faint);font-size:13px;position:sticky;top:0;z-index:1}
+.win-fs{background:#fdf1ea}.win-rv{background:#eef3f9}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.p-fs{background:var(--fs-soft);color:#9a3412}.p-rv{background:var(--rv-soft);color:#1f3a58}.p-eq{background:#eceef1;color:var(--muted)}
+.qa{break-inside:avoid;padding:14px 18px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.qa b{font-size:17px}.qa span{font-size:15px;color:var(--muted);line-height:1.55}
+.sup{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:8px}
+.sup .n{font-family:var(--display);font-size:42px;color:var(--fs);line-height:1}
+
+/* collapsible rail */
+body{transition:grid-template-columns .3s ease}
+.rail{overflow:hidden;min-width:0}
+.rail>*{min-width:256px}
+body.rail-off{grid-template-columns:0 minmax(0,1fr)}
+.rail-toggle{position:fixed;top:20px;left:206px;z-index:20;display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border-radius:10px;border:1px solid #3a3e44;background:#22252a;color:#d9d5cf;cursor:pointer;font-size:14px;font-weight:700;transition:left .3s ease,background .2s}
+.rail-toggle:hover{background:#2e3238;color:#fff}
+.rail-toggle .lb{display:none}
+body.rail-off .rail-toggle{left:14px;background:var(--ink);color:#fff;border-color:var(--ink)}
+body.rail-off .rail-toggle .lb{display:inline}
+body.rail-off .topic{padding-left:120px}
+@media (prefers-reduced-motion:reduce){body,.rail-toggle{transition:none}}
+/* alpha detail dialog */
+.alpha-t .hit{position:absolute;inset:0;z-index:2;border:0;background:transparent;cursor:pointer}
+.alpha-t>img{transition:transform .5s ease}.alpha-t:hover>img{transform:scale(1.05)}
+.alpha-t .more{position:absolute;right:12px;top:12px;z-index:1;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.92);color:var(--ink);padding:4px 12px;border-radius:999px}
+dialog.md{border:0;padding:0;border-radius:20px;width:min(1120px,94vw);max-height:90vh;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);background:var(--bg);color:var(--ink)}
+dialog.md::backdrop{background:rgba(16,18,20,.6);backdrop-filter:blur(3px)}
+.md-in{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);height:min(90vh,880px)}
+.md-body{min-height:0}
+.md-img{position:relative;background:#15120f;min-height:0}
+.md-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.md-img .cap{padding:60px 22px 20px}
+.md-body{overflow:auto;overscroll-behavior:contain;padding:26px 28px 28px;display:flex;flex-direction:column;gap:14px}
+.md-x{position:absolute;right:14px;top:14px;z-index:3;width:40px;height:40px;border-radius:999px;border:0;background:rgba(255,255,255,.95);font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.md-sec b.h{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;color:var(--fs);display:block;margin-bottom:6px}
+.md-sec ul{margin:0;padding-left:18px;font-size:14px;display:flex;flex-direction:column;gap:3px}
+.md-tags{display:flex;flex-wrap:wrap;gap:6px}.md-tags span{font-size:13px;background:#fff;border:1px solid var(--line);padding:4px 12px;border-radius:999px}
+.md-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.md-kpis .kpi .v{white-space:normal;font-size:17px!important;line-height:1.3}
+.md-prop{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;align-items:center;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px solid #ebe8e4}
+.md-prop .bar{height:6px;border-radius:3px;background:#e7e3de;overflow:hidden}.md-prop .bar i{display:block;height:100%;background:var(--fs)}
+.md-prop .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.md-nav{display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.md-nav button{min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid #cfcac4;background:#fff;cursor:pointer;font-weight:700;font-size:14px}
+@media (max-width:860px){.md-x{position:fixed;top:calc(4vh + 12px);right:calc(3vw + 10px)}.md-in{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto}.md-body{overflow:visible}.md-img{height:220px}dialog.md{max-height:92vh;overflow:auto}.md-prop{grid-template-columns:110px minmax(0,1fr) 78px}.md-kpis{grid-template-columns:1fr}}
+.ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:clamp(90px,9vw,150px);color:rgba(255,255,255,.9);letter-spacing:-.02em}
+.md-tbl{width:100%;border-collapse:collapse;font-size:13.5px}.md-tbl td{padding:7px 0;border-bottom:1px solid #ebe8e4}.md-tbl td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+/* material compare */
+.mc-pick{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.mc-chip{position:relative;border:2px solid transparent;border-radius:12px;overflow:hidden;background:#15120f;aspect-ratio:4/3;cursor:pointer;padding:0;transition:border-color .15s,transform .15s}
+.mc-chip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;transition:opacity .15s}
+.mc-chip span{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 6px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.8));color:#fff;font-size:12.5px;font-weight:700;text-align:left;line-height:1.2}
+.mc-chip small{display:block;font-family:var(--mono);font-size:10px;font-weight:400;color:#ffb48a}
+.mc-chip[aria-pressed="true"]{border-color:var(--fs)}.mc-chip[aria-pressed="true"] img{opacity:1}
+.mc-chip[aria-pressed="true"]::after{content:"✓";position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:999px;background:var(--fs);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mc-chip:disabled{cursor:not-allowed;opacity:.45}
+.mc-chip:hover:not(:disabled){transform:translateY(-2px)}
+.mct{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;table-layout:fixed}
+.mct th,.mct td{padding:9px 14px;border-bottom:1px solid #ece9e5;text-align:left;vertical-align:middle}
+.mct thead th{position:sticky;top:0;background:#fff;z-index:1;padding:10px 12px;border-bottom:2px solid var(--ink)}
+.mct thead .hd{display:flex;align-items:center;gap:10px}
+.mct thead img{width:56px;height:42px;object-fit:cover;border-radius:8px;flex:none}
+.mct thead b{font-size:15px;line-height:1.2}
+.mct tbody th{font-weight:500;color:var(--muted);width:150px;background:#faf9f7}
+.mct .num{display:flex;flex-direction:column;gap:4px}
+.mct .bar{height:5px;border-radius:3px;background:#ece8e3;overflow:hidden}.mct .bar i{display:block;height:100%;background:#c7b9ad}
+.mct .best b{color:var(--fs)}.mct .best .bar i{background:var(--fs)}
+.mct .na{color:#b3aca5}
+.mc-empty{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:1300px){.mc-pick{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (max-width:1000px){.mc-pick{grid-template-columns:repeat(3,minmax(0,1fr))}.mct{min-width:640px}.mct tbody th{width:110px}}
+/* Alpha product shots: image box keeps the photo's own vertical gradient, caption area matches its bottom colour */
+.tile.pf{background:linear-gradient(#fafbf8,#e5e6e3) top/100% calc(100% - 92px) no-repeat,#e5e6e3}
+.tile.pf>img{inset:0 0 92px 0;width:100%;height:calc(100% - 92px);object-fit:contain}
+.tile.pf .cap{background:none;color:var(--ink);padding:0 18px 14px}
+.tile.pf .cap span{color:var(--muted)}
+.tile.pf .cap span[style*="font-family:var(--display)"]{color:var(--ink)!important}
+.tile.pf .cap .mono{color:var(--faint)}
+.md-img.pfm{background:linear-gradient(#fafbf8 50%,#e5e6e3 50%)}
+.md-img.pfm img{inset:auto;left:0;right:0;top:46%;transform:translateY(-50%);width:100%;height:auto;object-fit:fill}
+.md-img.pfm .cap{background:none}
+.md-img.pfm .cap span{color:var(--muted)!important}.md-img.pfm .cap>span:first-child{color:var(--ink)!important}
+.mc-chip.pfc{background:linear-gradient(#fafbf8,#e5e6e3) top/100% calc(100% - 30px) no-repeat,#e5e6e3}
+.mc-chip.pfc img{object-fit:contain;opacity:.55;inset:0 0 30px 0;height:calc(100% - 30px)}
+.mc-chip.pfc span{background:none;color:var(--ink)}
+.mc-chip.pfc small{color:#9a3412}
+.mct thead img.pft{object-fit:contain;background:linear-gradient(#fafbf8,#e5e6e3)}
+@media (max-width:860px){.md-img.pfm{height:300px;background:linear-gradient(#fafbf8,#e5e6e3) top/100% calc(100% - 78px) no-repeat,#e5e6e3}.md-img.pfm img{top:0;transform:none;height:calc(100% - 78px);object-fit:contain}.md-img.pfm .cap{padding:0 20px 14px}}
+.ctb{width:100%;border-collapse:collapse;font-size:14px}
+.ctb th,.ctb td{padding:10px 14px;border-bottom:1px solid #ece9e5;text-align:left;vertical-align:middle}
+.ctb thead th{background:#1b1f24;color:#fff;font-weight:700;font-size:13.5px}
+.ctb thead th.fs{background:var(--fs)}
+.ctb tbody th{font-weight:500;color:var(--muted);background:#faf9f7}
+.ctb td.fs{background:#fdf6f1}
+.yn{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.yn.y{background:#e3f1e6;color:#1f6b35}.yn.n{background:#eceef1;color:#7a828b}
+.yn+small{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+@media (max-width:1000px){#tkgrid,#cpgrid{grid-template-columns:minmax(0,1fr)!important}#tkimgs{min-height:220px!important}}
+@media (max-width:1000px){#wcgrid{grid-template-columns:minmax(0,1fr)!important}.wcb-wrap{grid-template-columns:minmax(0,1fr)!important}}
+
+.accg{display:flex;flex-direction:column;gap:10px;min-width:0;background:#efede9;border-radius:18px;padding:12px}
+.accg-h{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline;padding:2px 4px;min-height:58px}.accg-h .small{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.accg-h b{font-family:var(--display);font-size:24px}
+.accg-b{display:grid;gap:12px;flex:1}
+#acc .acc .im{aspect-ratio:auto;height:clamp(130px,16vh,180px)}
+@media (max-width:1300px){#acc{grid-template-columns:repeat(2,minmax(0,1fr))!important}#acc .accg:last-child{grid-column:span 1!important}}
+@media (max-width:1000px){#acc{grid-template-columns:minmax(0,1fr)!important}#acc .accg{grid-column:auto!important}.accg-b{grid-template-columns:1fr 1fr!important}}
+/* accessory bands */
+.band{background:#efede9;border-radius:20px;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.band-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.band-h b{font-family:var(--display);font-size:28px;line-height:1}
+.band-b{display:flex;flex-direction:column;gap:16px}
+.band-l{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.band-r{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:14px;align-items:start}
+.band-l.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cmpbox{display:flex;flex-direction:column;gap:8px;min-width:0}
+.band-r .bt{font-size:14.5px;margin-top:4px}
+.acc2{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.acc2 .im{position:relative;background:#fff;border-bottom:1px solid var(--line);height:190px;flex:none}
+.acc2 .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px}
+.acc2 .im img.cover{object-fit:cover;padding:0}
+.acc2 .im .opt{position:absolute;left:8px;top:8px;font-size:11.5px;font-weight:700;color:#fff;background:var(--fs);padding:2px 9px;border-radius:999px}
+.acc2 .bd{padding:12px 16px;display:flex;flex-direction:column;gap:5px}
+.acc2 .bd b{font-size:16px}.acc2 .bd p{font-size:13px;color:var(--muted)}
+.acc2 ul{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.acc2.ref{background:#f7f6f4;border-style:dashed}.acc2.ref .im{background:#f7f6f4}
+@media (max-width:1100px){.band-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.band-l,.band-l.two{grid-template-columns:minmax(0,1fr)}.band-r{grid-template-columns:minmax(0,1fr)}.acc2 .im{height:170px}.band{padding:12px}}
+.wcb-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.wcb .wcb-media{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:clamp(200px,28vh,280px)}
+.wcb .kv{grid-template-columns:140px minmax(0,1fr)}
+/* advanced materials: 16:9 video cards */
+.advg{display:flex;flex-direction:column;gap:18px}
+.advc{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(0,2.1fr) minmax(280px,1fr)}
+.advv{position:relative;aspect-ratio:16/9;background:#000;flex:none}
+.advv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.advv .big{position:absolute;left:18px;top:14px;font-family:var(--display);font-weight:600;font-size:44px;line-height:1;color:#ffb48a;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.advb{padding:24px 26px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.advb .nm{font-family:var(--display);font-size:34px;line-height:1.05}.advb .nm span{font-weight:500;font-size:20px;color:var(--muted)}
+.advb>p{font-size:14px;color:var(--muted)}
+.advk{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.advk div{flex-direction:row!important;justify-content:space-between;align-items:baseline}
+.advk div{background:#f6f5f3;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.advk span{font-family:var(--mono);font-size:10.5px;color:var(--faint)}.advk b{font-size:14px}
+.md-img.pfw{background:#fff}.md-img.pfw img{object-fit:contain;inset:20px 20px 110px;width:calc(100% - 40px);height:calc(100% - 130px)}
+.md-img.pfw .cap{background:none}.md-img.pfw .cap span{color:var(--muted)!important}.md-img.pfw .cap>span:first-child{color:var(--ink)!important}.md-img.pfw .cap>span:first-child span{color:var(--muted)!important}
+@media (max-width:1100px){.advc{grid-template-columns:minmax(0,1fr)}.advb{padding:16px 18px}}
+@media (max-width:860px){.md-img.pfw{height:280px}.md-img.pfw img{inset:12px 12px 80px;height:calc(100% - 92px);width:calc(100% - 24px)}}
+.wheel-hint{position:fixed;left:50%;bottom:90px;transform:translate(-50%,10px);background:rgba(27,31,36,.92);color:#fff;font-size:13.5px;font-weight:700;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60}
+.wheel-hint.on{opacity:1;transform:translate(-50%,0)}
+/* home: machine with hotspots */
+.home-b{display:grid;grid-template-columns:minmax(320px,.85fr) minmax(0,2.4fr);gap:14px;min-height:0}
+.hm-machine{background:#fff;border:1px solid var(--line);border-radius:18px;display:grid;grid-template-rows:minmax(0,1fr);padding:18px;min-height:0;min-width:0}
+.hm-top{display:flex;flex-direction:column;gap:2px}
+.hm-top b{font-family:var(--display);font-size:22px;line-height:1.1}.hm-top span{font-size:12.5px;color:var(--muted)}
+.hm-img{position:relative;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:visible}
+.hm-fig{position:relative;flex:none}
+.hm-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.hs{position:absolute;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:6px;border:0;background:none;padding:0;cursor:pointer;font:inherit}
+.hs .dot{width:22px;height:22px;border-radius:999px;background:#fff;border:3px solid var(--fs-hot);box-shadow:0 0 0 0 rgba(232,89,12,.6);animation:hsP 2s infinite;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:700;color:var(--fs)}
+@keyframes hsP{0%{box-shadow:0 0 0 0 rgba(232,89,12,.55)}70%{box-shadow:0 0 0 12px rgba(232,89,12,0)}100%{box-shadow:0 0 0 0 rgba(232,89,12,0)}}
+@media (prefers-reduced-motion:reduce){.hs .dot{animation:none}}
+.hs .lb{position:absolute;white-space:nowrap;background:rgba(27,31,36,.92);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .15s;top:50%;transform:translateY(-50%)}
+.hs.r .lb{left:28px}.hs.l .lb{right:28px}
+.hs .lb{z-index:5}
+.hs:hover .lb,.hs:focus-visible .lb,.hs.hl .lb{opacity:1}
+.hs:hover .dot{background:var(--fs-hot);color:#fff}
+.hs:focus-visible{outline:none}.hs:focus-visible .dot{outline:2px solid var(--ink);outline-offset:2px}
+.hm-leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.hm-leg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:4px 6px;border-radius:8px;min-width:0}
+.hm-leg button:hover,.hm-leg button.hl,.hm-leg button:focus-visible{background:var(--fs-soft);color:#9a3412}
+.hm-leg i{font-style:normal;flex:none;width:18px;height:18px;border-radius:999px;background:var(--fs-hot);color:#fff;font-family:var(--mono);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hm-leg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-btns{display:flex;gap:8px}.hm-btns .btn{flex:1;min-height:42px;padding:8px 10px;font-size:14px}
+.home-b #home-grid{height:100%}
+.home-b .gcard .gt b{font-size:clamp(20px,1.65vw,30px);white-space:nowrap}
+.home-b .gcard .chips button{font-size:12px;padding:3px 10px;min-height:26px}
+@media (max-width:1000px){.home-b{grid-template-columns:minmax(0,1fr)}.hm-machine{grid-template-rows:380px}}
+/* product lineup & product pages */
+.lu{height:100%;display:grid;grid-template-rows:1fr 1fr;gap:16px}
+.lu-row{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px;min-height:0}
+.lu-lab{display:flex;align-items:baseline;gap:10px;padding:0 2px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+.lu-lab .mono{font-size:11.5px;letter-spacing:.14em;color:var(--fs)}
+.lu-lab b{font-size:16px;line-height:1.2;color:var(--ink)}
+.lu-lab p{font-size:13.5px;color:#c9cfd5;line-height:1.6}
+.lu-cards{display:grid;gap:12px;min-height:0}.lu-cards.c4,.lu-cards.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.lu-cards.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lu-card{all:unset;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.lu-card:not(.off):hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.12);border-color:var(--fs)}
+.lu-card:focus-visible{outline:2px solid var(--fs);outline-offset:3px}
+.lu-card.off{cursor:default}
+.lu-card .im{position:relative;display:block;min-height:0;background:#fff}
+.lu-card .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px;transition:transform .3s}
+.lu-card:not(.off):hover .im img{transform:scale(1.04)}
+.lu-card .tx{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:8px;padding:10px 16px 12px;border-top:1px solid var(--line)}
+.lu-card .tx span{grid-column:1}.lu-card .tx i{grid-column:2;grid-row:1}
+.lu-card .tx b{font-family:var(--display);font-size:24px;line-height:1.05}
+.lu-card .tx span{font-size:13px;color:var(--muted);line-height:1.45}
+.lu-card .tx i{font-style:normal;font-size:13px;font-weight:700;color:var(--fs);margin-top:2px}
+.ph-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:radial-gradient(circle at 50% 40%,#3a4048,#16181b 75%);color:#fff;text-align:center;padding:12px}
+.ph-card b{font-family:var(--display);font-size:clamp(26px,2.4vw,40px);line-height:1}
+.ph-card .ph-k{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:#ff8a4c}
+.pp{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;min-height:0}
+.pp-vis{position:relative;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--line);min-height:0}
+.pp-vis .pp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:20px}
+.pp-vis .ph-card b{font-size:clamp(40px,4vw,64px)}
+.pp-info{display:flex;flex-direction:column;gap:14px;min-height:0;overflow:auto}
+.apg{flex:1 1 0;min-height:200px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+.apg .tile{background:#15120f}.apg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.apg .cap{padding:22px 12px 8px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7))}.apg .cap b{font-size:16px}.apg .cap span{font-size:13px;opacity:.85}
+@media (max-height:1000px) and (min-width:1001px){.apg .cap span{display:none}.apg .cap{padding:14px 10px 6px}.apg .cap b{font-size:14px}}
+@media (max-width:1000px){.apg{flex:none;grid-template-rows:none}.apg .tile{aspect-ratio:16/9}}
+.pp-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pp-kpis .kpi .v{font-size:19px;line-height:1.25;white-space:normal}
+@media (max-width:1000px){.lu{grid-template-rows:none}.lu-row{grid-template-columns:minmax(0,1fr)}.lu-cards.c4,.lu-cards.c3,.lu-cards.c2{grid-template-columns:1fr 1fr}.lu-row{grid-template-rows:auto auto}.lu-card{grid-template-rows:180px auto}.pp{grid-template-columns:minmax(0,1fr)}.pp-vis{height:300px}.pp-kpis{grid-template-columns:1fr 1fr}}
+/* Fuse X1 page: large media at natural ratio, two per row, caption under the image */
+.xg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.xg .tile{display:flex;flex-direction:column;background:#111;min-height:0}
+.xg .tile>img{position:static;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block}
+.xg .tile:first-child>img{aspect-ratio:1280/648}
+.xg .tile>img[data-m="x_drone"]{aspect-ratio:3/2}
+.xg .tile .cap{position:static;background:#1b1f24;padding:12px 16px 14px}
+.xg .tile .cap b{font-size:18px}
+@media (max-width:1000px){.xg{grid-template-columns:minmax(0,1fr)}.xg .tile{aspect-ratio:auto}}
+/* Fuse 1+ material videos: 16:9, never cropped */
+.fgrid{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px}
+.ftile{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.ftile img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;flex:none;background:#ddd}
+.fcap{padding:10px 14px 12px;display:flex;flex-direction:column;gap:3px;min-height:0}
+.fcap b{font-family:var(--display);font-size:22px;line-height:1.05}
+.fcap .mono{font-size:11px;color:var(--fs);letter-spacing:.06em}
+.fcap p{font-size:13px;color:var(--muted);line-height:1.45}
+.ftile.note{background:#1b1f24;color:#fff;padding:18px 20px;gap:10px;justify-content:center}
+.ftile.note b{font-family:var(--display);font-size:24px}
+.ftile.note ul{margin:0;padding-left:18px;font-size:13.5px;display:flex;flex-direction:column;gap:5px;color:#d9d5cf}
+@media (max-width:1000px){.fgrid{grid-template-columns:1fr 1fr;grid-template-rows:none;height:auto}}
+@media (max-width:600px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+.ftile.xf{background:#111;border-color:#111}
+.ftile.xf img{object-fit:contain;background:#111;aspect-ratio:auto;flex:1 1 0;min-height:0;height:0}
+.ftile.xf .fcap{background:#1b1f24;color:#fff;flex:none}.ftile.xf .fcap p{color:#c9cfd5}
+@media (max-width:1000px){.ftile.xf img{aspect-ratio:16/9;height:auto;flex:none}}
+.ftile.xf .fcap b{font-size:19px}
+/* FS1 hero card (official style, no price) */
+.hero-card{background:#fbfaf7;border:6px solid #e4e1dc;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0;overflow:auto}
+.hc-logo{display:flex;gap:6px;align-items:center}
+.hc-logo span{font-family:var(--mono);font-weight:700;font-size:22px;padding:2px 10px;border-radius:5px;border:2px solid #6b6a66;line-height:1.3}
+.hc-logo .a{background:#6b6a66;color:#fff}.hc-logo .b{color:#4a4945;background:#fff}
+.hero-card h3{font-family:var(--body);font-weight:700;font-size:clamp(24px,2vw,32px);line-height:1.25}
+.hc-video{align-self:flex-start;font:inherit;font-weight:700;font-size:16px;padding:9px 18px;border-radius:8px;border:1.5px solid #111;background:#fff;cursor:pointer}
+.hc-video:hover{background:#111;color:#fff}
+.hc-list{background:#6e6c67;border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0}
+.hc-list button{all:unset;cursor:pointer;flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#9a9893;color:#fff;border-radius:10px;padding:8px 16px}
+.hc-list button:hover,.hc-list button:focus-visible{background:var(--fs-hot)}
+.hc-list span{display:flex;flex-direction:column;gap:2px}
+.hc-list b{font-size:20px;line-height:1.2}
+.hc-list em{font-style:normal;font-size:15.5px;line-height:1.4;color:#f4f2ee}
+.hc-list i{font-style:normal;font-size:22px}
+@media (min-width:1001px) and (max-height:800px){.hero-card{gap:7px;padding:12px}.hero-card h3{font-size:21px}.hc-logo span{font-size:16px}.hc-video{font-size:14px;padding:6px 14px}.hc-list b{font-size:17px}.hc-list em{font-size:13.5px}.hc-list button{padding:6px 12px}}
+@media (max-width:1000px){.hero-card{grid-column:auto!important;grid-row:auto!important}}
+/* Form 4L page */
+.l4g{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+.l4ph{grid-row:1;grid-column:1;border:1px solid var(--line)}
+.l4v{grid-row:1;grid-column:2}
+.l4s{grid-column:3;grid-row:1;padding:14px 16px;gap:10px;overflow:auto}
+.l4s .pp-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.l4s .kpi{padding:8px 12px}
+.l4s .pp-kpis .kpi .v{font-size:17px}
+.l4pts{margin:0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:5px}
+.l4p img{object-fit:cover!important}
+@media (max-width:1000px){.l4g{grid-template-columns:minmax(0,1fr);grid-template-rows:none;height:auto}.l4s,.l4v,.l4ph{grid-column:auto;grid-row:auto}.l4ph{aspect-ratio:4/3}}
+/* speed cards: data panel on the left, photo kept clear on the right */
+.sp{display:grid;grid-template-columns:minmax(190px,.36fr) minmax(0,1fr);background:#1d1f22;border-radius:18px;overflow:hidden;min-height:0;min-width:0}
+.sp-img{position:relative;min-height:0}
+.sp-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sp-p{background:#3d5a8a;color:#fff;display:flex;flex-direction:column;gap:6px;padding:9px;min-height:0;overflow:hidden}
+.sp-top{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:7px}
+.sp-big{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.sp-big b{font-family:var(--display);font-weight:600;font-size:clamp(28px,2.6vw,42px);line-height:1;white-space:nowrap}.sp-big small{font-size:.5em;margin-left:2px}
+.sp-big span{font-size:12.5px;font-weight:700}
+.sp-l{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#dde6f3}
+.sp-bar{height:4px;border-radius:2px;background:rgba(10,20,40,.55);overflow:hidden}
+.sp-bar i{display:block;height:100%;background:#c9d3e2}.sp-bar.on i{background:#fff}
+.sp-rows{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:center;padding:0 4px}
+.sp-rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+.sp-rh span{font-size:14px;font-weight:500}.sp-rh em{font-style:normal;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:#dde6f3}
+.sp-name{border-top:1px solid rgba(255,255,255,.22);padding:8px 4px 2px;display:flex;flex-direction:column;gap:2px}
+.sp-name b{font-size:14px}.sp-name span{font-size:12px;color:#dde6f3}
+@media (min-width:1001px) and (max-height:800px){.sp-top{padding:7px 10px;gap:5px}.sp-rows{gap:5px}.sp-rh{margin-bottom:3px}.sp-rh span{font-size:12.5px}.sp-name{padding-top:5px}.sp-name span{display:none}}
+@media (max-width:1000px){.sp{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 220px}.sp-img{order:-1}}
+/* reliability feature cards */
+.relg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:14px;min-height:0}
+.relc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 24px;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0}
+.relc svg{width:34px;height:34px;fill:none;stroke:#2563c9;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.relc b{font-size:clamp(20px,1.7vw,26px);line-height:1.2}
+.relc span{font-size:clamp(14px,1.15vw,17px);color:var(--muted);line-height:1.45}
+@media (max-width:1000px){.relg{grid-template-columns:1fr 1fr;grid-template-rows:none}}
+/* FAQ */
+.faqg{columns:2;column-gap:36px}
+/* learn in 10 minutes: 4 steps */
+.l10{height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.l10c{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 12px 16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.l10i{position:relative;flex:1 1 0;min-height:180px;border-radius:12px;overflow:hidden}
+.l10i.white{background:#fff;border:1px solid var(--line)}.l10i.black{background:#111}
+.l10i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.l10i.black img{object-fit:cover}
+.l10n{position:absolute;left:10px;top:10px;width:34px;height:34px;border-radius:999px;background:var(--fs-hot);color:#fff;font-family:var(--display);font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
+.l10c b{font-size:clamp(19px,1.6vw,24px);line-height:1.25;padding:2px 4px 8px;border-bottom:2px solid var(--fs-hot)}
+.l10c ul{margin:0;padding:0 4px 0 22px;font-size:clamp(14px,1.1vw,16.5px);line-height:1.5;display:flex;flex-direction:column;gap:6px;flex:none;min-height:9.5em}
+@media (max-width:1000px){.l10{grid-template-columns:1fr 1fr;height:auto}.l10i{flex:none;aspect-ratio:4/3;min-height:0}}
+@media (max-width:600px){.l10{grid-template-columns:minmax(0,1fr)}}
+/* ecosystem page */
+.eco-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch}
+.eco-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.eco-c{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.eco-3 .eco-c{grid-template-columns:minmax(0,1fr);grid-template-rows:240px auto}
+.eco-i{position:relative;background:#fff;min-height:230px}
+.eco-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px}
+.eco-t{padding:18px 20px;display:flex;flex-direction:column;gap:8px;border-left:1px solid var(--line)}
+.eco-3 .eco-t{border-left:0;border-top:1px solid var(--line)}
+.eco-t b{font-size:21px;line-height:1.25}
+.eco-t p{font-size:15.5px;line-height:1.6;color:#3a4048}
+.eco-t strong,.eco-ul strong,.eco-warn strong{color:var(--ink)}
+.eco-note{background:#fdf1ea;border-left:3px solid var(--fs-hot);padding:8px 12px;border-radius:6px;font-size:14px!important}
+.eco-ul{margin:0;padding-left:20px;font-size:15px;line-height:1.6;display:flex;flex-direction:column;gap:4px;color:#3a4048}
+.eco-warn{background:#fdf1ea;border:1px solid #f2b48f;border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.55;color:#5a3a26}
+@media (max-width:1000px){.eco-2,.eco-3{grid-template-columns:minmax(0,1fr)}.eco-c{grid-template-columns:minmax(0,1fr)}.eco-t{border-left:0;border-top:1px solid var(--line)}}
+.pp3{font-size:15px;min-width:620px}.pp3 th small{font-weight:500;opacity:.8}.pp3 tbody th{width:170px}.pp3 .yn{font-size:15px;padding:2px 12px}
+/* start page + scan pages */
+.st2{height:100%;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.st-card{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;transition:transform .15s,box-shadow .15s,border-color .15s;min-height:0}
+.st-card:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(0,0,0,.12);border-color:var(--fs)}
+.st-card:focus-visible{outline:2px solid var(--fs);outline-offset:3px}
+.st-im{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:20px;min-height:0;background:#fff}
+.st-im img{width:100%;height:100%;object-fit:contain;min-height:0}
+.st-im.one{grid-template-columns:1fr;padding:0;position:relative;background:#fff;overflow:hidden}
+.st-im.one img{position:absolute;inset:0;width:100%;height:100%}
+.st-im .st-p,.st-im .st-c{object-fit:contain;object-position:50% 50%;padding:20px}
+
+.st-tx{min-height:250px;justify-content:flex-start}
+.st-tx>span:not(.mono):not(.st-use){min-height:3em}
+.st-tx{display:flex;flex-direction:column;gap:6px;padding:20px 26px 24px;border-top:1px solid var(--line);background:#faf9f7}
+.st-tx .mono{font-size:12px;letter-spacing:.14em;color:var(--fs)}
+.st-tx b{font-family:var(--display);font-size:clamp(40px,4vw,60px);line-height:1}
+.st-tx>span:not(.mono){font-size:16px;color:var(--muted);line-height:1.5}
+.st-use{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}
+.st-use em{font-style:normal;font-size:clamp(16px,1.4vw,20px);font-weight:700;color:#fff;background:var(--fs-hot);padding:5px 16px;border-radius:999px}
+.st-tx i{font-style:normal;font-weight:700;font-size:17px;color:var(--fs)}
+.lu-card .im.cov img{object-fit:cover;padding:0}
+.sc-vis{background:#fff}.pp-img.cover{object-fit:cover;padding:0}
+.sc-ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.6;display:flex;flex-direction:column;gap:4px}
+.sc-gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;min-height:170px;flex:1}
+.sc-gal .tile{min-height:170px}
+@media (max-width:1000px){.st2{grid-template-columns:minmax(0,1fr);height:auto}.st-im{height:240px}}
+/* presentation mode */
+.wl-btns{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
+.wl-btns .wl-go{margin-top:0;align-self:auto}
+.wl-go.ghost{background:#fff;color:#111;border:1.5px solid #111}
+.wl-go.ghost:hover{background:#111;color:#fff}
+.wl-hint{font-size:12px;font-weight:500;opacity:.75}
+.rail-show{all:unset;cursor:pointer;background:var(--fs-hot);color:#fff;font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px;margin-bottom:10px;display:inline-block}
+body.present .rail-toggle{display:none}
+body.present .t-foot{display:none}
+body.present .topic{padding:22px 48px 84px}
+.pbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:10px;background:rgba(22,24,27,.9);color:#fff;border-radius:999px;padding:6px 8px;box-shadow:0 10px 30px rgba(0,0,0,.25);backdrop-filter:blur(6px);transition:opacity .3s}
+.pbar.idle{opacity:.12}.pbar:hover{opacity:1}
+.pbar button{all:unset;cursor:pointer;width:40px;height:40px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1}
+.pbar button:hover{background:rgba(255,255,255,.14)}
+.pbar button.ptxt{font-size:14px;font-weight:700;width:auto;padding:0 14px}
+.pbar button:focus-visible{outline:2px solid #ff8a4c}
+.pinfo{display:flex;flex-direction:column;min-width:180px;padding:0 4px;line-height:1.2}
+.pinfo b{font-size:14px}.pinfo span{font-family:var(--mono);font-size:11px;color:#b9b4ad}
+.pprog{width:140px;height:4px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.pprog i{display:block;height:100%;background:#ff8a4c;transition:width .3s}
+@media (max-width:1000px){.pprog,.pinfo span{display:none}.pinfo{min-width:0}body.present .topic{padding:16px 16px 90px}}
+/* welcome splash */
+.wl-logo{position:absolute;left:40px;top:28px;height:56px;width:auto}
+.rail-logo{display:inline-flex;background:#fff;border-radius:8px;padding:6px 10px;margin-bottom:8px}
+.rail-logo img{height:34px;width:auto;display:block}
+@media (max-width:900px){.wl-logo{position:static;height:44px;align-self:flex-start;margin-bottom:12px}.welcome{flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important}}
+.welcome{position:fixed;inset:0;z-index:100;background:#f3f3f2;display:flex;align-items:center;justify-content:center;padding:32px;overflow:auto;transition:opacity .45s ease,visibility .45s}
+.welcome.off{opacity:0;visibility:hidden;pointer-events:none}
+.wl-in{width:min(1240px,100%);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+.wl-gal{display:flex;flex-direction:column;gap:14px}
+.wl-main{position:relative;aspect-ratio:1/1;max-height:70vh;background:#f3f3f2;border-radius:6px;overflow:hidden}
+.wl-main img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .25s}
+.wl-main img.cover{object-fit:cover}
+.wl-arrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:60px;border:0;background:rgba(150,150,150,.75);color:#fff;font-size:34px;line-height:1;cursor:pointer}
+.wl-arrow.prev{left:0}.wl-arrow.next{right:0}
+.wl-arrow:hover{background:rgba(90,90,90,.85)}
+.wl-thumbs{display:flex;gap:10px;flex-wrap:wrap}
+.wl-thumbs button{width:84px;height:64px;padding:0;border:2px solid transparent;background:#fff;cursor:pointer;overflow:hidden;outline-offset:2px}
+.wl-thumbs button[aria-current="true"]{border-color:#555}
+.wl-thumbs img{width:100%;height:100%;object-fit:cover}
+.wl-thumbs img.fit{object-fit:contain}
+.wl-txt{display:flex;flex-direction:column;gap:16px;color:#111}
+.wl-k{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--fs)}
+.wl-txt h1{font-family:var(--body);font-weight:500;font-size:clamp(34px,3.4vw,46px);letter-spacing:.01em}
+.wl-tag{font-size:18px}
+.wl-txt hr{border:0;border-top:1px solid #dcdcdc;margin:6px 0;width:100%}
+.wl-desc{font-size:17px;line-height:1.85;letter-spacing:.02em}
+.wl-sub{font-size:13.5px;color:#444;line-height:1.9}
+.wl-tags{display:flex;flex-wrap:wrap;gap:8px}
+.wl-tags span{font-size:13px;color:#555;border:1px solid #bbb;padding:5px 12px;background:#fff}
+.wl-go{align-self:flex-end;margin-top:12px;display:inline-flex;align-items:center;gap:10px;background:#111;color:#fff;border:0;border-radius:999px;padding:16px 30px;font-size:17px;font-weight:700;cursor:pointer;transition:transform .15s,background .15s}
+.wl-go:hover{background:var(--fs);transform:translateY(-1px)}
+@media (max-width:900px){.wl-in{grid-template-columns:minmax(0,1fr);gap:24px}.welcome{align-items:flex-start;padding:20px 16px}.wl-main{max-height:none}.wl-go{align-self:stretch;justify-content:center}.wl-thumbs button{width:64px;height:50px}}
+@media (prefers-reduced-motion:reduce){.welcome{transition:none}}
+/* home: group cards */
+.gcard{position:relative;border-radius:18px;overflow:hidden;background:#15120f;min-height:0;min-width:0}
+.gcard>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.gcard:hover>img{transform:scale(1.05)}
+.gcard .hit{position:absolute;inset:0;z-index:1;border:0;background:transparent;cursor:pointer;border-radius:18px}
+.gcard .gc{position:absolute;left:0;right:0;bottom:0;padding:70px 20px 18px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82));color:#fff;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.gcard .gn{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:#ffb48a}
+.gcard .gt{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.gcard .gt b{font-family:var(--display);font-size:clamp(26px,2.4vw,34px);line-height:1}
+.gcard .gt i{font-style:normal;font-size:14px;font-weight:700;white-space:nowrap}
+.gcard .chips{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto;position:relative;z-index:2}
+.gcard .chips button{font-size:13px;font-weight:500;padding:4px 12px;min-height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;backdrop-filter:blur(4px)}
+.gcard .chips button:hover{background:#fff;color:var(--ink)}
+@media (max-width:1000px){
+  body{display:block;height:auto;overflow:auto}
+  .rail{position:sticky;top:0;z-index:10}
+  .rail-head{padding:12px 16px;display:flex;align-items:baseline;gap:12px;border:0}
+  .rail-head b{font-size:22px;margin:0}
+  .rail-nav{display:flex;overflow-x:auto;padding:0 10px 10px;gap:4px}
+  .rail-group,.rail-foot{display:none}
+  .rail-btn{width:auto;white-space:nowrap;flex:none}
+  .rail-toggle{display:none}
+  .t-foot{flex-wrap:wrap}.t-foot .prog{display:none}.navpair{flex-wrap:wrap;justify-content:flex-end}.navpair button{padding:6px 12px}
+  .rail>*{min-width:0}
+  .stage{height:auto;overflow:visible;overflow-x:clip}
+  .topic{position:static;padding:22px 16px 18px;display:flex;flex-direction:column}
+  .mosaic{height:auto;grid-template-columns:1fr!important;grid-template-rows:none!important}
+  .mosaic>*{grid-column:auto!important;grid-row:auto!important}
+  .tile,.gcard{aspect-ratio:4/3}
+  .lrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lrow .item{grid-column:1/-1}.lrow .edge,.lhead{display:none}
+}
+</style>
+</head>
+<body>
+
+<button type="button" class="rail-toggle" id="railToggle" aria-controls="railAside" aria-expanded="true" title="收合主題選單"><span class="ic">«</span><span class="lb">主題選單</span></button>
+<div class="welcome off" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
+  <img class="wl-logo" data-m="logo_sw" alt="實威國際 SolidWizard">
+  <div class="wl-in">
+    <div class="wl-gal">
+      <div class="wl-main"><img id="wlImg" alt="Form Studio 1"></div>
+    </div>
+    <div class="wl-txt">
+      <span class="wl-k">FORMLABS</span>
+      <h1 id="wcTitle">Form Studio 1</h1>
+      <p class="wl-tag">讓高品質 3D 列印走進每個人的創作日常。</p>
+      <hr>
+      <p class="wl-desc">Formlabs Form Studio 1 桌上型光固化 3D 列印機，具備 35 μm 像素尺寸、低氣味 Alpha 樹脂與免費開放材料模式，適合模型創作、產品打樣及個人工作室。</p>
+      <p class="wl-sub">實威國際提供 Form Studio 1 設備選購、材料應用諮詢與教育訓練，帶您了解完整方案與在地支援。</p>
+      <hr>
+      <div class="wl-tags"><span>LFD 低剝離力</span><span>35 μm</span><span>自動加料</span><span>UL GREENGUARD Gold</span></div>
+      <div class="wl-btns"><button type="button" class="wl-go ghost" id="wlGo">自由瀏覽</button><button type="button" class="wl-go" id="wlShow">▶ 開始簡報 <span class="wl-hint">全螢幕・一頁一頁</span></button></div>
+    </div>
+  </div>
+</div>
+<aside class="rail" id="railAside" aria-label="主題選單">
+  <button type="button" class="rail-head" data-goto="start" style="all:unset;cursor:pointer;display:block;padding:22px 22px 14px;border-bottom:1px solid #2a2d31"><span class="k" style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:#ff8a4c">FORMLABS</span><b style="display:block;font-family:var(--display);font-size:28px;color:#fff;line-height:1.05;margin-top:4px">Form Studio 1</b></button>
+  <nav class="rail-nav" id="rail"></nav>
+  <div class="rail-foot"><button type="button" id="railShow" class="rail-show">▶ 開始簡報</button><br><span class="rail-logo"><img data-m="logo_sw" alt="實威國際 SolidWizard"></span><br>點選左側主題，或用滑鼠滾輪、鍵盤 ↑ ↓ 切換。簡報時按空白鍵下一頁、Esc 結束。<br>資料日期 2026-11-04 · 實威國際<br><button type="button" id="showWelcome" style="all:unset;cursor:pointer;color:#ff8a4c;margin-top:4px;display:inline-block">↺ 回到歡迎畫面</button></div>
+</aside>
+
+<main class="stage">
+
+
+
+<section class="topic" data-t="start">
+  <div class="t-head"><div class="l"><span class="eb">實威國際 · 產品導覽</span><h2>今天想看哪一類設備？</h2><p>點選進入產品總覽。</p></div><button type="button" class="btn ghost fs-btn" id="fsBtn" style="min-height:40px;padding:6px 18px;font-size:15px">⛶ 全螢幕</button></div>
+  <div class="t-body"><div class="st2">
+    <button type="button" class="st-card" data-goto="lineup"><span class="st-im one"><img data-m="fs1_crop" alt="Form Studio 1" class="st-p"></span><span class="st-tx"><span class="mono">FORMLABS</span><b>3D 列印</b><span class="st-use"><em>快速打樣</em><em>小量生產</em><em>治具與模具</em></span><span>光固化（Form Studio 1、Form 4、Form 4L）與雷射燒結（Fuse 1+ 30W、Fuse X1）</span><i>進入 →</i></span></button>
+    <button type="button" class="st-card" data-goto="scanlu"><span class="st-im one"><img data-m="sc_trackscan" alt="NimbleTrack-C Gen2" class="st-c"></span><span class="st-tx"><span class="mono">SCANOLOGY · ARTEC 3D · GEOMAGIC</span><b>3D 掃描</b><span class="st-use"><em>產品檢測</em><em>逆向設計</em><em>數位典藏</em></span><span>手持雷射掃描（SIMSCAN、NimbleTrack）、桌上型全自動掃描（Micro II）與檢測／逆向軟體（Control X、Design X）</span><i>進入 →</i></span></button>
+  </div></div>
+</section>
+<section class="topic" data-t="lineup" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Formlabs 3D 列印解決方案</span><h2>3D 列印產品總覽</h2><p>點選機型查看介紹。</p></div><button type="button" class="btn ghost" data-goto="start" style="min-height:40px;padding:6px 16px;font-size:14px">← 回首頁</button></div>
+  <div class="t-body"><div class="lu">
+    <section class="lu-row">
+      <div class="lu-lab"><b>光固化</b><span class="mono">SLA</span></div>
+      <div class="lu-cards c4"><button type="button" class="lu-card" data-goto="home"><span class="im"><img data-m="fs1_crop" alt="Form Studio 1"></span><span class="tx"><b>Form Studio 1</b><span>入門專業機</span><i>介紹 →</i></span></button><button type="button" class="lu-card" data-goto="form4"><span class="im"><img data-m="cmp_f4" alt="Form 4"></span><span class="tx"><b>Form 4</b><span>工業級速度與精度</span><i>介紹 →</i></span></button><button type="button" class="lu-card" data-goto="form4l"><span class="im"><img data-m="p_form4l" alt="Form 4L"></span><span class="tx"><b>Form 4L</b><span>大尺寸樹脂列印</span><i>介紹 →</i></span></button></div>
+    </section>
+    <section class="lu-row">
+      <div class="lu-lab"><b>雷射燒結</b><span class="mono">SLS</span></div>
+      <div class="lu-cards c4"><button type="button" class="lu-card" data-goto="fuse1"><span class="im"><img data-m="p_fuse1" alt="Fuse 1+ 30W"></span><span class="tx"><b>Fuse 1+ 30W</b><span>桌上型工業 SLS</span><i>介紹 →</i></span></button><button type="button" class="lu-card" data-goto="fusex1"><span class="im"><img data-m="p_fusex1" alt="Fuse X1"></span><span class="tx"><b>Fuse X1</b><span>大尺寸高產能 SLS</span><i>介紹 →</i></span></button></div>
+    </section>
+  </div></div>
+</section>
+<section class="topic" data-t="form4" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form 4 · 光固化 MSLA</span><h2>Form 4：工業級速度的樹脂 3D 列印機</h2><p>多數零件 2 小時內完成，精度與可靠度兼具，適合工程、製造與產品開發團隊。</p></div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button><button type="button" class="btn" data-goto="form4b" style="min-height:40px;padding:6px 16px;font-size:14px">材料與應用 →</button></div></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis"><img data-m="cmp_f4" alt="Formlabs Form 4" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">成型尺寸</span><span class="v">20.0 × 12.5 × 21.0 cm</span></div><div class="kpi"><span class="l">光源</span><span class="v">16 mW/cm²，60 顆 LED</span></div><div class="kpi"><span class="l">XY 像素</span><span class="v">50 μm</span></div><div class="kpi"><span class="l">最高速度</span><span class="v">100 mm/hr</span></div><div class="kpi"><span class="l">XY 公差</span><span class="v">±0.15%（下限 ±0.02 mm）</span></div><div class="kpi"><span class="l">列印成功率</span><span class="v">98.7%（第三方實測）</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul><li>LFD 低剝離力光學引擎，搭配準直透鏡，光線均勻</li><li>23 種以上 Formlabs 樹脂：剛性、韌性、耐燃、矽膠、生物相容、陶瓷、可鑄造</li><li>樹脂自動加料、加熱與攪拌，原廠驗證列印參數</li><li>約 15 分鐘學會操作，可搭配開放材料模式</li></ul></div>
+      <div class="md-sec"><b class="h">主要應用</b><div class="md-tags"><span>功能原型</span><span>治具與夾具</span><span>快速模具</span><span>最終使用零件</span><span>汽車與航太</span><span>消費性產品</span><span>醫療器材</span></div></div>
+      <div class="apg"><div class="tile"><img data-m="a_f4_enduse" alt="最終使用零件"><div class="cap"><b>最終使用零件</b><span>Formlabs 樹脂直接做成品外殼</span></div></div><div class="tile"><img data-m="a_f4_mold" alt="快速模具"><div class="cap"><b>快速模具</b><span>列印射出模仁，小量試產</span></div></div><div class="tile"><img data-m="a_f4_flame" alt="耐燃零件"><div class="cap"><b>耐燃零件</b><span>Flame Retardant，UL 94 V-0</span></div></div><div class="tile"><img data-m="a_f4_t2000" alt="強韌結構件"><div class="cap"><b>強韌結構件</b><span>Tough 2000 治具與機構件</span></div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="form4b" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form 4 · Form 4L · 光固化</span><h2>Form 4／Form 4L：材料與應用</h2><p>兩台共用同一套 Formlabs 專業樹脂，Form 4L 成型空間更大（35.3 × 19.6 × 35.0 cm）。</p></div><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button></div>
+  <div class="t-body"><div class="fgrid">
+    <div class="ftile xf"><img data-m="g_engine" alt="Low Force Display 列印引擎"><div class="fcap"><b>Low Force Display 列印引擎</b><p>光學引擎與機構拆解，60 顆 LED 均勻光源。</p></div></div>
+    <div class="ftile xf"><img data-m="g_clearcast" alt="Clear Cast：精密鑄造"><div class="fcap"><b>Clear Cast：精密鑄造</b><p>從 PreForm 到脫蠟鑄造，直接做出金屬件。</p></div></div>
+    <div class="ftile xf"><img data-m="g_elastic" alt="Elastic 50A vs Flexible 80A"><div class="fcap"><b>Elastic 50A vs Flexible 80A</b><p>兩種彈性樹脂的軟硬差異一目了然。</p></div></div>
+    <div class="ftile xf"><img data-m="g_silicone" alt="Silicone 40A：100% 矽膠"><div class="fcap"><b>Silicone 40A：100% 矽膠</b><p>直接列印柔軟耐用的矽膠防塵套與密封件。</p></div></div>
+    <div class="ftile xf"><img data-m="g_flame" alt="Flame Retardant：耐燃樹脂"><div class="fcap"><b>Flame Retardant：耐燃樹脂</b><p>離火自熄，適合電子外殼與連接器。</p></div></div>
+    <div class="ftile xf"><img data-m="g_enduse" alt="最終使用零件"><div class="fcap"><b>最終使用零件</b><p>Psyonic 仿生手的外殼直接以列印件出貨。</p></div></div>
+    <div class="ftile xf"><img data-m="g_t2000" alt="Tough 2000：強韌結構件"><div class="fcap"><b>Tough 2000：強韌結構件</b><p>馬達座可直接攻牙、鎖螺絲組裝。</p></div></div>
+    <div class="ftile xf"><img data-m="g_mold" alt="快速模具"><div class="fcap"><b>快速模具</b><p>列印射出模具，小量生產不必開鋼模。</p></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="form4l" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form 4L · 光固化 MSLA</span><h2>Form 4L：大型零件，極速完成</h2><p>Form 4 的大尺寸版本，一次印出大型零件或整批小零件。</p></div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button><button type="button" class="btn" data-goto="form4b" style="min-height:40px;padding:6px 16px;font-size:14px">材料與應用 →</button></div></div>
+  <div class="t-body"><div class="l4g">
+    <div class="tile white fit l4ph"><img data-m="l_photo" alt="Formlabs Form 4L" style="padding:10px"></div>
+    <div class="ftile xf l4v"><img data-m="l_volume" alt="Form 4 與 Form 4L 成型空間比較動畫"><div class="fcap"><b>成型空間為 Form 4 的 4.6 倍</b><p>353 × 196 × 350 mm，24.2 L。</p></div></div>
+    <div class="panel l4s"><div class="pp-kpis"><div class="kpi"><span class="l">成型尺寸</span><span class="v">35.3 × 19.6 × 35.0 cm</span></div><div class="kpi"><span class="l">成型體積</span><span class="v">24.2 L</span></div><div class="kpi"><span class="l">光源</span><span class="v">145 顆 LED</span></div><div class="kpi"><span class="l">XY 像素</span><span class="v">46 μm</span></div><div class="kpi"><span class="l">XY 公差</span><span class="v">±0.15%</span></div><div class="kpi"><span class="l">列印成功率</span><span class="v">99%</span></div></div><ul class="l4pts"><li>大型零件一次成形，或一次排滿多個零件</li><li>大型件約 2.5–6 小時完成，一個工作天內交件</li><li>與 Form 4 共用 Formlabs 樹脂庫，並支援開放材料模式</li><li>出廠校準、驗證參數與遠端監控，約 15 分鐘學會操作</li></ul></div>
+    <div class="ftile xf l4p"><img data-m="l_scooter" alt="滑板車外殼"><div class="fcap"><b>滑板車外殼</b><p>大型外觀件一次列印成形。</p></div></div>
+    <div class="ftile xf l4p"><img data-m="l_seat" alt="座椅原型"><div class="fcap"><b>座椅原型</b><p>Radio Flyer 座椅，完整尺寸直接驗證。</p></div></div>
+    <div class="ftile xf l4p"><img data-m="l_lacrosse" alt="透明零件"><div class="fcap"><b>透明零件</b><p>長曲棍球球頭，Clear 樹脂高透明度。</p></div></div>
+  </div></div>
+</section>
+<section class="topic" data-t="fuse1" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Fuse 1+ 30W · 雷射燒結 SLS</span><h2>Fuse 1+ 30W：全球最多人使用的 SLS 平台</h2><p>用尼龍與 TPU 粉末直接燒結出可取代射出或機加工的強韌零件，免支撐、可堆疊滿版列印。</p></div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button><button type="button" class="btn" data-goto="fuse1b" style="min-height:40px;padding:6px 16px;font-size:14px">材料影片 →</button></div></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis"><img data-m="p_fuse1" alt="Formlabs Fuse 1+ 30W" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">雷射</span><span class="v">30 W 鐿光纖雷射</span></div><div class="kpi"><span class="l">成型尺寸</span><span class="v">16.5 × 16.5 × 30 cm（8.2 L）</span></div><div class="kpi"><span class="l">產能</span><span class="v">0.063 kg/hr</span></div><div class="kpi"><span class="l">列印環境</span><span class="v">空氣或氮氣</span></div><div class="kpi"><span class="l">材料</span><span class="v">7 種粉末＋開放材料模式</span></div><div class="kpi"><span class="l">占地</span><span class="v">約 0.45 m²</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul><li>工業級材料：Nylon 12、Nylon 12 Tough、Nylon 12 White、Nylon 11、Nylon 12 GF、Nylon 11 CF、TPU 90A</li><li>免支撐，零件可在成型空間內自由堆疊，單件成本低</li><li>Fuse Sift 封閉式粉末站：自動取件、回收與混粉</li><li>Fuse Blast 自動清潔拋光，表面平滑、可直接染色</li><li>可從一台開始，依需求擴充成機隊</li></ul></div>
+      <div class="md-sec"><b class="h">主要應用</b><div class="md-tags"><span>快速原型</span><span>最終使用零件</span><span>替換與售後零件</span><span>治具與製造輔具</span><span>矽膠零件與鑄造</span><span>模型與道具</span></div></div>
+      <div class="apg"><div class="tile"><img data-m="a_f1_wheel" alt="輪框"><div class="cap"><b>輪框</b><span>Nylon 12，免支撐一次成形</span></div></div><div class="tile"><img data-m="a_f1_gf" alt="進氣歧管"><div class="cap"><b>進氣歧管</b><span>Nylon 12 GF，耐熱高剛性</span></div></div><div class="tile"><img data-m="a_f1_fan" alt="風扇葉片"><div class="cap"><b>風扇葉片</b><span>Nylon 12 White，可直接染色</span></div></div><div class="tile"><img data-m="a_f1_cf" alt="單車水壺架"><div class="cap"><b>單車水壺架</b><span>Nylon 11 CF，輕量高強度</span></div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="fuse1b" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Fuse 1+ 30W · SLS 材料</span><h2>Fuse 1+ 30W：七種工業級粉末材料</h2><p>尼龍與 TPU 粉末直接燒結成可使用的零件；另支援開放材料模式。</p></div><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button></div>
+  <div class="t-body"><div class="fgrid">
+    <div class="ftile"><img data-m="f_n12" alt="Nylon 12 列印的輪框"><div class="fcap"><b>Nylon 12</b><span class="mono">輪框</span><p>強度與細節兼具的通用尼龍，最常用的 SLS 材料。</p></div></div>
+    <div class="ftile"><img data-m="f_n12t" alt="Nylon 12 Tough 列印的扣具"><div class="fcap"><b>Nylon 12 Tough</b><span class="mono">扣具</span><p>韌性與耐衝擊更高，適合卡扣與反覆受力零件。</p></div></div>
+    <div class="ftile"><img data-m="f_n12w" alt="Nylon 12 White 列印的風扇葉片"><div class="fcap"><b>Nylon 12 White</b><span class="mono">風扇葉片</span><p>白色表面，可直接染色，適合外觀件與消費性產品。</p></div></div>
+    <div class="ftile"><img data-m="f_n11" alt="Nylon 11 列印的鞋墊"><div class="fcap"><b>Nylon 11</b><span class="mono">鞋墊</span><p>延展性佳、可彎折不易斷，適合需要回彈的零件。</p></div></div>
+    <div class="ftile"><img data-m="f_n12gf" alt="Nylon 12 GF 列印的進氣歧管"><div class="fcap"><b>Nylon 12 GF</b><span class="mono">進氣歧管</span><p>玻纖強化，剛性與耐熱性高，適合結構件與治具。</p></div></div>
+    <div class="ftile"><img data-m="f_n11cf" alt="Nylon 11 CF 列印的水壺架"><div class="fcap"><b>Nylon 11 CF</b><span class="mono">水壺架</span><p>碳纖強化，輕量又高剛性，可取代金屬零件。</p></div></div>
+    <div class="ftile"><img data-m="f_tpu" alt="TPU 90A 列印的晶格結構"><div class="fcap"><b>TPU 90A</b><span class="mono">晶格結構</span><p>柔韌彈性體，適合緩衝、墊片與可撓零件。</p></div></div>
+    <div class="ftile note"><b>材料怎麼選</b><ul><li>一般功能件：Nylon 12</li><li>耐衝擊、卡扣：Nylon 12 Tough</li><li>外觀件、可染色：Nylon 12 White</li><li>可彎折、回彈：Nylon 11</li><li>剛性、耐熱：Nylon 12 GF／11 CF</li><li>柔軟、緩衝：TPU 90A</li></ul></div>
+  </div></div>
+</section>
+<section class="topic" data-t="fusex1" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Fuse X1 · 雷射燒結 SLS</span><h2>Fuse X1：大尺寸、高產能的工業 SLS</h2><p>成型空間約為 Fuse 1+ 30W 的 7.5 倍，一夜就能印出整台大型零件或數千件量產件。</p></div><div style="display:flex;gap:8px"><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button><button type="button" class="btn" data-goto="fusex1b" style="min-height:40px;padding:6px 16px;font-size:14px">應用與後處理 →</button></div></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis"><img data-m="p_fusex1" alt="Formlabs Fuse X1" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">雷射</span><span class="v">120 W 光纖雷射</span></div><div class="kpi"><span class="l">成型尺寸</span><span class="v">33 × 33 × 56.5 cm（61.5 L）</span></div><div class="kpi"><span class="l">產能</span><span class="v">0.330 kg/hr</span></div><div class="kpi"><span class="l">列印環境</span><span class="v">氮氣</span></div><div class="kpi"><span class="l">溫控</span><span class="v">13 區獨立溫控</span></div><div class="kpi"><span class="l">占地</span><span class="v">約 1.3 m²</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul><li>Print Intelligence：電腦視覺搭配溫控，列印中自動偵測並排除異常區域</li><li>設定約 1 小時，5 分鐘內即可開始列印</li><li>材料：Nylon 12、Nylon 11、Nylon 12 GF、TPU 90A，另支援開放材料模式（部分材料 2027 年上市）</li><li>生態系：Fuse Sift X1 粉末回收、Fuse Blast 清潔拋光、Mix Kit X1 混粉</li><li>產能約為同級競品 3 倍，例如 3,280 件量產批次約 41.5 小時完成</li><li>占地不到同級工業 SLS 的一半</li></ul></div>
+      <div class="md-sec"><b class="h">主要應用</b><div class="md-tags"><span>量產與最終零件</span><span>大型零件一次成形</span><span>快速模具</span><span>治具與製造輔具</span><span>汽車、無人機、航太</span><span>醫療與教育</span></div></div>
+      <div class="apg"><div class="tile"><img data-m="x_drone" alt="無人機零件"><div class="cap"><b>無人機零件</b><span>大量小件一次排滿成型空間</span></div></div><div class="tile"><img data-m="a_x_intake" alt="汽車進氣歧管"><div class="cap"><b>汽車進氣歧管</b><span>大型零件一次成形</span></div></div><div class="tile"><img data-m="a_x_housing" alt="消費性產品外殼"><div class="cap"><b>消費性產品外殼</b><span>Fuse Blast 處理後的表面</span></div></div><div class="tile"><img data-m="a_x_radio" alt="Radio Flyer"><div class="cap"><b>Radio Flyer</b><span>兒童車零件量產</span></div></div></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="fusex1b" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Fuse X1 · 雷射燒結 SLS</span><h2>Fuse X1：從列印到成品</h2><p>大成型空間、Fuse Blast 自動後處理，以及客戶實際應用。</p></div><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button></div>
+  <div class="t-body"><div class="fgrid">
+    <div class="ftile xf"><img data-m="x_chamber" alt="33 × 33 × 56.5 cm 成型空間"><div class="fcap"><b>33 × 33 × 56.5 cm 成型空間</b><p>61.5 L，零件可立體堆疊，堆疊密度 30% 以上。</p></div></div>
+    <div class="ftile xf"><img data-m="x_radio" alt="客戶案例：Radio Flyer"><div class="fcap"><b>客戶案例：Radio Flyer</b><p>一夜印出整台電動貨運自行車的大型零件。</p></div></div>
+    <div class="ftile xf"><img data-m="x_drone" alt="無人機零件量產"><div class="fcap"><b>無人機零件量產</b><p>機身、支架與外殼一次整批列印。</p></div></div>
+    <div class="ftile xf"><img data-m="x_finish" alt="消費級表面"><div class="fcap"><b>消費級表面</b><p>清潔拋光後呈半光澤表面，可直接染色。</p></div></div>
+    <div class="ftile xf"><img data-m="x_blastcap" alt="Fuse Blast 自動清潔"><div class="fcap"><b>Fuse Blast 自動清潔</b><p>大容量腔體，自動噴砂去粉。</p></div></div>
+    <div class="ftile xf"><img data-m="x_manual" alt="手動模式"><div class="fcap"><b>手動模式</b><p>特殊零件可手動細部處理。</p></div></div>
+    <div class="ftile xf"><img data-m="x_screen" alt="觸控設定參數"><div class="fcap"><b>觸控設定參數</b><p>噴砂、沖洗時間與轉速可自訂。</p></div></div>
+    <div class="ftile note"><b>Fuse X1 重點</b><ul><li>120 W 光纖雷射</li><li>成型 33 × 33 × 56.5 cm（61.5 L）</li><li>產能 0.330 kg/hr，約為競品 3 倍</li><li>Print Intelligence 智慧監控</li><li>Fuse Sift X1＋Fuse Blast 完整後處理</li></ul></div>
+  </div></div>
+</section>
+<section class="topic" data-t="home" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form Studio 1 · 產品導覽</span><h2>Form Studio 1　想先了解哪一部分？</h2><p>點選圖片進入主題，或直接點下方的小主題。</p></div><button type="button" class="btn ghost" data-goto="lineup" style="min-height:40px;padding:6px 16px;font-size:14px">← 所有產品</button></div>
+  <div class="t-body home-b">
+    <div class="hm-machine">
+      <div class="hm-img"><div class="hm-fig"><img data-m="fs1_crop" alt="Form Studio 1 主機正面" id="hmImg"></div></div>
+    </div>
+    <div class="mosaic" id="home-grid" style="grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:1fr 1fr"></div>
+  </div>
+</section>
+
+<section class="topic" data-t="overview" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Overview</span><h2>人人都能用的專業級樹脂列印</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:1fr 1.15fr .9fr;grid-template-rows:1fr 1fr">
+    <div class="tile light fit" style="grid-row:1/3"><img data-m="fs1" alt="Form Studio 1 石墨灰款正面" style="transform:scale(1.55)"></div>
+    <div class="hero-card" style="grid-column:2;grid-row:1/3">
+      <div class="hc-logo"><span class="a">FORM</span><span class="b">STUDIO</span><span class="b">1</span></div>
+      <h3>人人都能用的專業樹脂列印</h3>
+      <button type="button" class="hc-video" data-goto="flow">▶ 觀看影片</button>
+      <div class="hc-list"><button type="button" data-goto="speed"><span><b>極速</b><em>大部分零件的列印時間不到 2 小時。</em></span><i>→</i></button><button type="button" data-goto="resinsafe"><span><b>安全</b><em>低氣味，經嚴格測試，取得 UL GREENGUARD Gold 認證。</em></span><i>→</i></button><button type="button" data-goto="quality"><span><b>精細</b><em>細節精緻，表面品質優異。</em></span><i>→</i></button><button type="button" data-goto="rel"><span><b>可靠</b><em>列印成功率 92%。</em></span><i>→</i></button><button type="button" data-goto="adv"><span><b>開放</b><em>可使用第三方樹脂列印。</em></span><i>→</i></button></div>
+    </div>
+    <div class="tile" style="grid-column:3;grid-row:1"><img data-m="scene_home" alt="書房桌上的 Form Studio 1" style="object-position:30% 50%"><div class="cap"><b>20 × 12.5 × 23.5 cm</b><span>成型範圍 · 列印高度 235 mm</span></div></div>
+    <div class="tile" style="grid-column:3;grid-row:2"><img data-m="speaker2" alt="喇叭外殼連同支撐附著在成型平台上"><div class="cap"><b>35 μm · 130 mm/hr · 92%</b><span>像素 · 最高速度 · 列印成功率</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="lfd" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Why Studio 1</span><h2>為速度而設計的 LFD 光固化技術</h2><p>光源、離型與樹脂槽三項技術一起重新設計，每一層固化更快、剝離更輕。</p></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:1.9fr 1fr;grid-template-rows:1fr 1fr">
+    <div class="tile" style="grid-row:1/3"><img data-m="herovid" alt="Form Studio 1 在工作室桌上列印"><div class="cap"><span class="mono" style="color:#ffb48a">01</span><b>背光模組</b><span>客製透鏡陣列與 28 顆 LED，均勻、高度準直的光，列印平面能量 6 mW/cm²。</span></div></div>
+    <div class="tile black"><img data-m="backlight" alt="零件在光處理單元上方逐層剝離成形"><div class="cap"><span class="mono" style="color:#ffb48a">02</span><b>第二代離型紋理</b><span>引入氣流、降低吸附力，提高速度。</span></div></div>
+    <div class="tile black"><img data-m="tank" alt="Form Studio 1 開蓋，露出成型平台與樹脂槽"><div class="cap"><span class="mono" style="color:#ffb48a">03</span><b>高透氧樹脂槽</b><span>未固化區形成抑制層，加快速度、減少支撐。</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="speed" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Print in under 2 hours</span><h2>多數零件，2 小時內完成</h2><p>列印時間為 100 μm 層厚、多數材料下，模型前 80% 高度（53 mm）的典型值。資料來源：Formlabs。</p></div></div>
+  <div class="t-body"><div class="mosaic" id="speed-grid" style="grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr"></div></div>
+</section>
+
+<section class="topic" data-t="quality" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Part quality</span><h2>細節、表面、裝配，一次到位</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="tile"><img data-m="painted" alt="戰士模型素胚與上色完成品" style="object-position:40% 30%"><div class="cap"><span class="big">35 μm</span><b>清晰細節</b><span>準直光源與反鋸齒，素胚即可上色。Alpha Model · 50 μm</span></div></div>
+    <div class="tile"><img data-m="speaker" alt="灰色喇叭外殼原型"><div class="cap"><span class="big">無層紋</span><b>光滑表面</b><span>低剝離力、輕觸式支撐，拆除後幾乎不留痕跡。Alpha Grey · 100 μm</span></div></div>
+    <div class="tile"><img data-m="harmonic" alt="手持組裝列印的諧波減速機零件"><div class="cap"><span class="big">±0.08 mm</span><b>精確裝配</b><span>XY 公差最低 ±0.08 mm，印完直接組裝。Alpha White · 100 μm</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="scenes" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Safe anywhere · UL GREENGUARD Gold</span><h2>在家、工作室、辦公室都能安心使用</h2><p>Alpha 樹脂搭配 Form Studio 1 與 VOC Extractor，是第一款取得 UL GREENGUARD Gold 低排放認證的 3D 列印材料組合，不需帳篷或專用通風。</p></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="tile"><img data-m="scene_home" alt="書房桌上的 Form Studio 1" style="object-position:30% 50%"><span class="pillw">家中</span></div>
+    <div class="tile"><img data-m="scene_studio" alt="車庫工作室裡的 Form Studio 1" style="object-position:62% 40%"><span class="pillw">工作室</span></div>
+    <div class="tile"><img data-m="scene_office" alt="辦公室桌上的 Form Studio 1 接著 VOC Extractor" style="object-position:40% 50%"><span class="pillw">辦公室</span></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="resinsafe" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Resin safety</span><h2>樹立樹脂安全的標準</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:1fr 1fr">
+    <div class="mosaic" style="grid-row:1/3;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:#141210;border-radius:16px;padding:6px">
+      <div class="tile" style="border-radius:10px"><img data-m="cell_ctrl" alt="健康細胞培養的顯微影像"><div class="cap" style="padding:30px 10px 10px"><b style="font-size:13px">健康細胞</b><span>對照組</span></div></div>
+      <div class="tile" style="border-radius:10px"><img data-m="cell_comp" alt="接觸第三方樹脂後細胞幾乎全部死亡"><div class="cap" style="padding:30px 10px 10px"><b style="font-size:13px">競品結果</b><span>重度細胞毒性</span></div></div>
+      <div class="tile" style="border-radius:10px;outline:3px solid var(--fs);outline-offset:-3px"><img data-m="cell_alpha" alt="接觸 Alpha Grey 列印件後細胞仍健康"><div class="cap" style="padding:30px 10px 10px"><b style="font-size:13px;color:#ffb48a">Alpha Grey</b><span>無細胞毒性</span></div></div>
+    </div>
+    <div class="panel" style="grid-column:2/4;padding:14px 18px;gap:4px">
+      <span class="mono small" style="color:#9a3412">VOC 測試 · 密封箱內 TVOC（mg/m³）</span>
+      <svg viewBox="0 0 520 260" width="100%" style="flex:1;min-height:0" preserveAspectRatio="xMidYMid meet" role="img" aria-label="競品印表機 240 分鐘升到 4.21，Form Studio 1 為 1.70，加裝 VOC Extractor 為 0.66">
+        <g stroke="#e3e1de"><line x1="48" y1="230" x2="500" y2="230"/><line x1="48" y1="183.3" x2="500" y2="183.3"/><line x1="48" y1="136.7" x2="500" y2="136.7"/><line x1="48" y1="90" x2="500" y2="90"/><line x1="48" y1="43.3" x2="500" y2="43.3"/></g>
+        <g font-family="JetBrains Mono, monospace" font-size="11" fill="#59626c"><text x="38" y="234" text-anchor="end">0</text><text x="38" y="187" text-anchor="end">1</text><text x="38" y="140" text-anchor="end">2</text><text x="38" y="94" text-anchor="end">3</text><text x="38" y="47" text-anchor="end">4</text><text x="48" y="252" text-anchor="middle">0</text><text x="161" y="252" text-anchor="middle">60</text><text x="274" y="252" text-anchor="middle">120</text><text x="387" y="252" text-anchor="middle">180</text><text x="500" y="252" text-anchor="middle">240 分</text></g>
+        <line x1="48" y1="205.7" x2="500" y2="205.7" stroke="#9aa3ad" stroke-dasharray="3 4"/>
+        <polyline fill="none" stroke="#8a939d" stroke-width="2.5" stroke-dasharray="6 4" points="48,204.8 161,106.8 274,45.7 387,36.3 500,33.5"/>
+        <polyline fill="none" stroke="#e8a27a" stroke-width="2.5" points="48,206.2 161,176.3 274,145.5 387,150.7 500,150.7"/>
+        <polyline fill="none" stroke="#c2410c" stroke-width="3" points="48,205.7 161,206.2 274,198.7 387,197.3 500,199.2"/>
+        <g font-family="JetBrains Mono, monospace" font-size="11" font-weight="700"><text x="494" y="26" text-anchor="end" fill="#59626c">競品 4.21</text><text x="494" y="142" text-anchor="end" fill="#c26a3f">FS1 1.70</text><text x="494" y="190" text-anchor="end" fill="#c2410c">FS1 + VOC Extractor 0.66</text></g>
+      </svg>
+    </div>
+    <div class="tile"><img data-m="ingr1" alt="將低價樹脂倒入樹脂槽，附 GHS08 健康危害圖示"><div class="cap"><b>許多低價樹脂含 ACMO</b><span>具皮膚致敏風險，美國 EPA 限制使用。</span></div></div>
+    <div class="tile"><img data-m="ingr2" alt="將密封的 Alpha White 樹脂匣放上印表機"><div class="cap"><b>Formlabs 樹脂不含 ACMO</b><span>密封樹脂匣，附完整安全資料表；成品通過 ISO 10993。</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="rel" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Reliability</span><h2>專心創作，不必花時間校準與清潔</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-rows:auto 1fr">
+    <div style="border-radius:16px;overflow:hidden;background:#fff"><img data-m="reliability" alt="92% 列印成功率，右側為 Form Studio 1 機身特寫" style="display:block;width:100%;height:auto"></div>
+    <div class="relg"><div class="relc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><b>出廠校準</b><span>每台出貨前完成 28 點校準與完整測試列印。</span></div><div class="relc"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg><b>驗證列印參數</b><span>每種材料都以數百個零件調校驗證。</span></div><div class="relc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17.5l9 5 9-5" opacity=".0"/></svg><b>智慧控制系統</b><span>感測器監控樹脂溫度、液位與列印力。</span></div><div class="relc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><b>耐用耗材</b><span>樹脂槽設計壽命 75,000 層以上。</span></div><div class="relc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v18"/><path d="M4 6h12a3 3 0 0 1 0 6H4"/><path d="M4 12h9a3 3 0 0 1 0 6H4"/></svg><b>離型紋理</b><span>防止離型膜像吸盤一樣吸住 LCD。</span></div><div class="relc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18h2"/></svg><b>遠端監控</b><span>Form Mobile 與內建相機隨時查看。</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="apps" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Made for your ideas</span><h2>從生活小物到小量生產，都能交給它</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+    <div class="tile"><img data-m="a_black" alt="以 Alpha Black 列印的眼鏡框"><span class="tagtop">01</span><div class="cap"><b>生活小物</b><span>眼鏡框、收納、客製配件，霧面質感直接使用。</span><span class="mono" style="font-size:11px">Alpha Black</span></div></div>
+    <div class="tile"><img data-m="a_white" alt="以 Alpha White 列印的雕花面具"><span class="tagtop">02</span><div class="cap"><b>手作飾品</b><span>雕花、面具與飾品原型；True Cast 可直接脫蠟鑄造。</span><span class="mono" style="font-size:11px">Alpha White · True Cast</span></div></div>
+    <div class="tile"><img data-m="a_fast" alt="以 Alpha Fast 列印的機構零件"><span class="tagtop">03</span><div class="cap"><b>創意打樣</b><span>外殼、機構與治具，幾小時就能驗證設計。</span><span class="mono" style="font-size:11px">Alpha Fast · Tough 1500</span></div></div>
+    <div class="tile"><img data-m="pavilion1" alt="灰色八角亭台與上色完成品"><span class="tagtop">04</span><div class="cap"><b>興趣模型</b><span>公仔、場景、遙控車零件，細節銳利、好上色。</span><span class="mono" style="font-size:11px">Alpha Model · Alpha Grey</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="learn10" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Easy to use</span><h2>操作簡單：10 分鐘學會列印</h2><p>從檔案到成品，只要四個步驟。</p></div></div>
+  <div class="t-body"><div class="l10"><div class="l10c"><div class="l10i white"><img data-m="preform" alt="上傳檔案並設定列印"><span class="l10n">1</span></div><b>上傳檔案並設定列印</b><ul><li>將模型匯入 PreForm</li><li>一鍵列印，或手動調整方向並加上支撐</li><li>即時檢查可列印性，邊設定邊確認</li></ul></div><div class="l10c"><div class="l10i white"><img data-m="fs1_crop" alt="設定印表機"><span class="l10n">2</span></div><b>設定印表機</b><ul><li>裝上乾淨的建置平台並鎖定</li><li>插入樹脂匣，掀開通氣蓋</li><li>放入樹脂槽，扣上兩側卡榫</li><li>驗證參數、免沾手的樹脂匣與自動加料，安全又可靠</li></ul></div><div class="l10c"><div class="l10i black"><img data-m="v_toolless" alt="取件並清洗"><span class="l10n">3</span></div><b>取件並清洗</b><ul><li>用鏟刀或快拆 Flex 平台取下零件</li><li>在 Form Studio Wash+Cure 清洗桶中清洗</li><li>讓零件完全風乾</li></ul></div><div class="l10c"><div class="l10i black"><img data-m="curing" alt="固化與修整"><span class="l10n">4</span></div><b>固化與修整</b><ul><li>固化前先拆除輕觸式支撐</li><li>把清洗桶換成轉盤，放入 Wash+Cure 固化</li><li>打磨、上漆或塗層（選用）</li></ul></div></div></div>
+</section>
+
+<section class="topic" data-t="flow" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Pro results, no expertise required</span><h2>專業效果，無需專業知識</h2><p>操作極為簡便，任何人 10 分鐘即可學會列印。</p></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));grid-template-rows:1fr 1fr">
+    <div class="tile black" style="grid-row:1/3"><img data-m="v_highlights" alt="Form Studio 1 多色款機身展示"><div class="cap"><b style="font-size:22px">開箱即用的專業級列印</b><span>出廠校準、原廠驗證參數，插電連網就能開始。</span></div></div>
+    <div class="tile black"><img data-m="v_autofill" alt="Alpha 樹脂匣自動補料到樹脂槽"><div class="cap"><span class="mono" style="color:#ffb48a">01</span><b>自動加料</b><span>樹脂匣自動補料，換材料不用倒料。</span></div></div>
+    <div class="tile black"><img data-m="v_toolless" alt="戴手套直接從建置平台取下零件"><div class="cap"><span class="mono" style="color:#ffb48a">02</span><b>免工具取件</b><span>建置平台快拆，零件輕鬆取下。</span></div></div>
+    <div class="tile black"><img data-m="v_preform1" alt="在 PreForm 中準備列印"><div class="cap"><span class="mono" style="color:#ffb48a">03</span><b>一鍵列印</b><span>PreForm 自動擺放、加支撐、排版後一鍵送出。</span></div></div>
+    <div class="tile black"><img data-m="v_printing" alt="觸控螢幕顯示剩餘時間 1 小時 41 分" style="object-position:50% 60%"><div class="cap"><span class="mono" style="color:#ffb48a">04</span><b>觸控螢幕即時狀態</b><span>7 吋觸控螢幕顯示進度與剩餘時間。</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="camera" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Built-in camera</span><h2>內建相機，隨時看列印進度</h2><p>1080p 相機搭配補光燈，可透過 Form Mobile 遠端查看並自動產生縮時影片。</p></div></div>
+  <div class="t-body"><div class="mosaic"><div class="tile black fit"><img data-m="v_camera" alt="內建相機補光燈與列印過程縮時影片"><div class="cap"><b>內建 1080p 相機＋補光燈</b><span>列印過程自動錄成縮時影片，人不在機器旁也能確認進度。</span></div></div></div></div>
+</section>
+
+<section class="topic" data-t="soft" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Software &amp; remote</span><h2>免費軟體，人不在機器旁也知道印到哪</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:1.6fr 1fr">
+    <div class="tile white fit"><img data-m="preform" alt="PreForm 中逐層預覽兩尊戰士模型的切片"><div class="cap"><b>PreForm</b><span>免費。一鍵取得擺放方向、支撐與排版建議，也能完全手動控制；與 Form 4、Form 4L 同一套軟體。</span></div></div>
+    <div class="tile black"><img data-m="mobile" alt="Form Mobile App 畫面：列印進度 31%、剩餘 2 小時 49 分" style="object-position:50% 20%"><div class="cap"><b>Form Mobile</b><span>內建 1080p 相機，手機查看即時畫面、進度與縮時影片，印完收到通知。</span></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="wc" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Optional post-processing</span><h2>Form Studio Wash+Cure 清洗固化一體機</h2><p>同一台完成清洗與二次固化，列印完成後印表機螢幕會顯示建議時間。為選購配件。</p></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:1fr 1fr">
+    <div class="tile"><img data-m="washing" alt="Wash+Cure 清洗模式"><div class="cap"><b style="font-family:var(--display);font-size:28px">清洗模式</b><span>關蓋攪動清洗，減少溶劑揮發；Alpha 樹脂預設 5 分鐘。</span><div class="tags"><span>10 L 清洗桶</span><span>IPA</span><span>TPM</span></div></div></div>
+    <div class="tile"><img data-m="curing" alt="Wash+Cure 固化模式"><div class="cap"><b style="font-family:var(--display);font-size:28px">固化模式</b><span>多方向 UV LED 均勻照射，Alpha 樹脂預設 5 分鐘。</span><div class="tags"><span>24 顆 UV LED</span><span>27.8 W</span><span>無加熱</span></div></div></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="alpha" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Alpha resin family</span><h2>六種 Alpha 樹脂</h2><p>兼顧外觀、強度與速度，每種都附原廠驗證參數。點選材料查看詳細資料與機械性質。</p></div></div>
+  <div class="t-body"><div class="mosaic" id="alpha-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr"></div></div>
+</section>
+
+<section class="topic" data-t="adv" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Advanced &amp; open materials</span><h2>用進階材料，做真正能用的零件</h2><p>點選材料查看詳細資料。開放材料模式內含：換上 Resin Tank Pro，就能列印其他 Formlabs 與第三方 405 nm 樹脂。</p></div></div>
+  <div class="t-body scroll"><div id="adv-grid" class="advg"></div></div>
+</section>
+
+<section class="topic" data-t="matcmp" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Material comparison</span><h2>材料比較</h2><p>點選下方材料加入比較，最多 4 種；再點一次可移除。</p></div><button type="button" class="btn ghost" id="mcReset" style="min-height:40px;padding:6px 16px;font-size:14px">重設</button></div>
+  <div class="t-body" style="display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px">
+    <div id="mcPick" class="mc-pick"></div>
+    <div class="panel" style="padding:0;overflow:auto" id="mcTable"></div>
+  </div>
+</section>
+
+<section class="topic" data-t="specs" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Technical specifications · Printer</span><h2>機器規格：Form Studio 1</h2></div></div>
+  <div class="t-body scroll"><div id="specgrid" style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:stretch">
+    <div class="panel" style="padding:0;overflow:hidden" id="spec1"></div>
+    <div class="tile fit light" style="height:100%;min-height:420px"><img data-m="fs1" alt="Form Studio 1" style="transform:scale(1.05)"></div>
+  </div>
+  </div>
+</section>
+
+<section class="topic" data-t="eco" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form Studio 1 Ecosystem · 選配</span><h2>Form Studio 1 周邊配件</h2><p>樹脂槽、建置平台與後處理設備，皆為選配另購。</p></div><span class="tagp">選配 · 另購</span></div>
+  <div class="t-body scroll"><div style="display:flex;flex-direction:column;gap:18px">
+
+    <section class="band"><div class="band-h"><span class="mono" style="color:var(--fs)">01</span><b>樹脂槽</b><span class="small muted">兩種樹脂槽，皆附可重複使用的槽蓋，可堆疊收納。</span></div>
+      <div class="eco-2"><div class="eco-c"><div class="eco-i"><img data-m="e_tank" alt="Form Studio 1 樹脂槽"></div><div class="eco-t"><b>Form Studio 1 樹脂槽</b><p>堅固柔韌，專為<strong>快速列印與精細特徵</strong>設計。</p><p>適用 <strong>Alpha 樹脂、Flexible 80A V2、True Cast</strong>；不相容 Tough 1500 與開放材料模式，這些材料請改用樹脂槽 Pro。</p><p>壽命至少 <strong>75,000 層，約 190 次列印</strong>（以 39 mm 高的一般模型、100 μm 層厚計算）。</p></div></div><div class="eco-c"><div class="eco-i"><img data-m="e_tankpro" alt="Form Studio 1 樹脂槽 Pro"></div><div class="eco-t"><b>Form Studio 1 樹脂槽 Pro</b><p>堅固柔韌，專為<strong>廣泛的化學相容性</strong>設計。</p><p>適用 <strong>Tough 1500 V2 與所有需使用開放材料模式的材料</strong>。</p><p>壽命至少 <strong>75,000 層，約 190 次列印</strong>。</p><p class="eco-note">此槽的透氧性與標準樹脂槽不同，列印速度較慢；以材料相容性為優先，而非最高速度。</p></div></div></div>
+      <div class="eco-2">
+        <div class="panel"><b style="font-size:18px">哪個樹脂槽適合？</b><table class="ctb" style="font-size:15px"><thead><tr><th class="fs">樹脂槽</th><th>樹脂槽 Pro</th></tr></thead><tbody><tr><td class="fs">Alpha 樹脂<br>True Cast 樹脂<br>Flexible 80A 樹脂 V2</td><td>Tough 1500 樹脂 V2<br>開放材料模式</td></tr></tbody></table></div>
+        <div class="panel"><b style="font-size:18px">樹脂攪拌</b><ul class="eco-ul"><li>Form Studio 1 樹脂槽<strong>不含攪拌器</strong>；專利離型膜可防止樹脂附著槽面，降低攪拌需求。</li><li>印表機會以建置平台執行攪拌程序，讓樹脂溫度均勻。</li><li>超過 3 天未列印時，螢幕會提醒用配件盒內的塑膠刮刀攪拌樹脂槽。</li><li>使用樹脂槽 Pro 時列印時間較長，以換取更廣的材料相容性。</li></ul></div>
+      </div>
+    </section>
+
+    <section class="band"><div class="band-h"><span class="mono" style="color:var(--fs)">02</span><b>建置平台</b></div>
+      <div class="eco-warn">Form Studio 1 的建置平台<strong>不相容 Form 4</strong>。外觀相似，但卡榫系統不同，且 Form Studio 1 平台高度較低。</div>
+      <div class="eco-2"><div class="eco-c"><div class="eco-i"><img data-m="e_bp" alt="Form Studio 1 建置平台"></div><div class="eco-t"><b>Form Studio 1 建置平台</b><p>耐用的<strong>鋁製列印表面</strong>。</p><p>多備一片平台可不中斷列印：換材料或取件的同時，就能開始下一次列印。</p></div></div><div class="eco-c"><div class="eco-i"><img data-m="e_flex" alt="Form Studio 1 建置平台 Flex"></div><div class="eco-t"><b>Form Studio 1 建置平台 Flex</b><p>搭配 <strong>Quick Release 快拆技術</strong>，免工具、幾秒就能從平台取下零件。</p><p><strong>建議幾乎所有列印都使用</strong>，避免取件時損傷零件，讓流程更順暢。</p><p class="eco-note">不適用彈性材料：彈性零件無法靠彎折平台取下。</p></div></div></div>
+    </section>
+
+    <section class="band"><div class="band-h"><span class="mono" style="color:var(--fs)">03</span><b>後處理</b><span class="small muted">二合一 Wash+Cure，或分開的 Form Wash／Form Cure。</span></div>
+      <div class="eco-3">
+        <div class="eco-c"><div class="eco-i"><img data-m="e_wc" alt="Form Studio Wash+Cure"></div><div class="eco-t"><b>Form Studio Wash+Cure</b><p>一體式、精巧又實惠的後處理設備。<strong>更少桌面空間、更少設備要管理，更快得到成品。</strong></p></div></div>
+        <div class="eco-c"><div class="eco-i"><img data-m="e_basket" alt="清洗模式"></div><div class="eco-t"><b>清洗模式</b><p>攪動 IPA 或其他溶劑徹底清洗零件；完成後提起內部清洗籃晾乾，避免浸泡過久造成變形。</p><ul class="eco-ul"><li>可連同建置平台或放入隨附清洗籃清洗</li><li>葉輪攪動溶劑</li><li>相容 IPA、TPM、Resin Washing Solution</li><li>可扣上附墊圈的桶蓋，減少溶劑揮發（選用）</li></ul></div></div>
+        <div class="eco-c"><div class="eco-i"><img data-m="e_cure" alt="固化模式"></div><div class="eco-t"><b>固化模式</b><p>以 405 nm 光完成列印時開始的化學反應。後固化可提升零件<strong>強度、韌性、耐熱與抗潛變</strong>，表面更硬、不黏手。</p><ul class="eco-ul"><li>可收納的玻璃轉盤</li></ul></div></div>
+      </div>
+      <div class="panel" style="padding:16px 18px;gap:10px"><b style="font-size:19px">後處理三種選擇</b><p class="small muted" style="font-size:14.5px">可選二合一的 Form Studio Wash+Cure，或分開購買 Form Wash 與 Form Cure（可只買其中一台，也可兩台搭配）。</p><div style="overflow-x:auto"><table class="ctb pp3"><thead><tr><th></th><th class="fs">Form Studio Wash+Cure<br><small>二合一</small></th><th>Form Wash<br><small>單清洗</small></th><th>Form Cure<br><small>單固化</small></th></tr></thead><tbody><tr><th>清洗</th><td class="fs"><span class="yn y">✓</span></td><td><span class="yn y">✓</span></td><td>—</td></tr><tr><th>清洗完自動提起零件</th><td class="fs"><span class="yn n">✕</span></td><td><span class="yn y">✓</span></td><td>—</td></tr><tr><th>二次固化</th><td class="fs"><span class="yn y">✓</span></td><td>—</td><td><span class="yn y">✓</span></td></tr><tr><th>固化時加熱</th><td class="fs"><span class="yn n">✕</span></td><td>—</td><td><span class="yn y">✓</span></td></tr><tr><th>完成清洗＋固化需要</th><td class="fs">1 台</td><td colspan="2" style="text-align:center">Form Wash ＋ Form Cure，共 2 台</td></tr><tr><th>適合</th><td class="fs">預算與空間有限，主要使用 Alpha 樹脂</td><td>清洗量大、不想守在旁邊</td><td>需加熱固化的工程材料，如 Tough 1500</td></tr></tbody></table></div></div>
+      <div class="eco-2">
+        <div class="eco-warn"><strong>清洗模式不會自動將零件提離溶劑。</strong>需要自動提起零件，請選擇 Form Wash。</div>
+        <div class="eco-warn"><strong>固化模式不會加熱零件。</strong>需要加熱才能完全固化的材料，請選擇 Form Cure。</div>
+      </div>
+    </section>
+
+    <section class="band"><div class="band-h"><span class="mono" style="color:var(--fs)">04</span><b>VOC 萃取器</b></div>
+      <div class="eco-2"><div class="eco-c"><div class="eco-i"><img data-m="acc_voc" alt="VOC Extractor（VOC 萃取器）"></div><div class="eco-t"><b>VOC Extractor（VOC 萃取器）</b><p>接在印表機上，抽除列印時產生的揮發性有機物。</p><p>前置濾網加兩組活性碳濾芯，濾芯壽命約 330 列印小時，幾秒即可更換。</p><p>三段風量，只在列印時運轉；相容 Form Studio 1 與 Form 4。</p><p class="eco-note">搭配 Alpha 樹脂與 Form Studio 1 列印時，取得 UL GREENGUARD Gold 低排放認證。</p></div></div><div></div></div>
+    </section>
+
+    <p class="small" style="color:var(--faint)">資料來源：Formlabs Form Studio 1 原廠教育訓練資料。</p>
+  </div></div>
+</section>
+
+<section class="topic" data-t="wcspec" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Technical specifications · Post-processing</span><h2>清洗固化：Form Studio Wash+Cure</h2><p>由清洗桶與固化主機組成，同一套完成清洗與二次固化。為選配另購，也可改用 Form Wash 與 Form Cure。</p></div><span class="tagp">選配 · 另購</span></div>
+  <div class="t-body scroll"><div style="display:flex;flex-direction:column;gap:16px">
+    <div id="wcBlocks" class="wcb-wrap"></div>
+    <p class="small" style="color:var(--faint)">資料來源：Formlabs 原廠 Form Studio Wash+Cure 產品頁。</p>
+  </div></div>
+</section>
+
+<section class="topic" data-t="acc" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Accessories · Optional</span><h2>配件</h2><p>依類別整理：上方是配件，下方是功能對比與相容性。皆為選配另購。</p></div><span class="tagp">選配 · 另購</span></div>
+  <div class="t-body scroll"><div id="accBands" style="display:flex;flex-direction:column;gap:18px"></div>
+    <p class="small" style="color:var(--faint);margin-top:12px">配件資料：Formlabs 原廠產品頁。樹脂槽功能對比與相容性：form2.shop〈Formlabs Form Studio 1〉比較文章。</p></div>
+</section>
+
+<section class="topic" data-t="family" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Compare Formlabs resin 3D printers</span><h2>比較 Formlabs 樹脂 3D 印表機</h2><p>Form Studio 1 與 Form 4 原廠比較。</p></div><div style="display:flex;gap:8px"><i class="rt rt-a" style="font-style:normal">最佳</i><i class="rt rt-b" style="font-style:normal">好</i><i class="rt rt-c" style="font-style:normal">尚可</i></div></div>
+  <div class="t-body scroll"><div style="display:flex;flex-direction:column;gap:16px">
+    <div class="panel" style="padding:0;overflow-x:auto" id="specOff"></div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="revo" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form Studio 1 vs Sonic Mighty Revo 16K</span><h2>同尺寸級距的比較</h2><p>兩台成型尺寸幾乎相同。Revo 16K 的像素更小；Form Studio 1 則有 LFD 光學、自動化流程、原廠驗證材料與服務方案。</p></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:1fr 1fr 1.25fr;grid-template-rows:1fr auto">
+    <div class="tile light fit"><img data-m="fs1" alt="Formlabs Form Studio 1" style="transform:scale(1.1)"><div class="cap" style="background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7))"><b style="font-size:22px">Form Studio 1</b><span>Formlabs</span></div></div>
+    <div class="tile fit" style="background:#e6eaee"><img data-m="revo16k" alt="Phrozen Sonic Mighty Revo 16K" style="padding:16px"><div class="cap" style="background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.7))"><b style="font-size:22px">Sonic Mighty Revo 16K</b><span>Phrozen</span></div></div>
+    <div class="panel" style="grid-column:3;grid-row:1/3;gap:12px">
+      <b style="font-size:17px">單一像素是什麼？</b>
+      <div style="display:flex;align-items:flex-end;gap:26px;border-bottom:1px solid #dde1e5;padding-bottom:6px">
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center"><div style="width:140px;height:140px;background:rgba(194,65,12,.16);border:2px solid var(--fs)"></div><span class="mono" style="font-size:11px;color:var(--fs)">FS1 35×35 μm</span></div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:center"><div style="width:56px;height:76px;background:rgba(51,85,122,.16);border:2px solid var(--rv)"></div><span class="mono" style="font-size:11px;color:var(--rv);white-space:nowrap">Revo 14×19 μm</span></div>
+      </div>
+      <p class="small">LCD 當「遮罩」，每印一層，每個像素決定透光或擋光；一個像素就是每一層能控制的最小方格。像素越小鋸齒越細，但成品還取決於：</p>
+      <ul style="margin:0;padding-left:20px;font-size:13px;display:flex;flex-direction:column;gap:3px">
+        <li><b>反鋸齒</b>：邊緣灰階照「半格」，可比像素更細。</li>
+        <li><b>光的準直度</b>：FS1 用 28 顆 LED 加客製透鏡陣列；Revo 用 COB 加菲涅耳透鏡。</li>
+        <li><b>過度固化</b>：FS1 每種驗證材料都附原廠參數。</li>
+        <li><b>剝離力</b>：LFD 低剝離力，支撐更少、表面更乾淨。</li>
+      </ul>
+      <p class="small" style="border-left:3px solid var(--fs);padding-left:10px;font-weight:700">歡迎預約實機列印，用同一個測試件親眼比較。</p>
+    </div>
+    <div class="mosaic" style="grid-column:1/3;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+      <div class="kpi"><span class="l">XY 像素 μm</span><span class="v"><i style="font-style:normal;color:var(--fs)">35</i> / <i style="font-style:normal;color:var(--rv)">14×19</i></span></div>
+      <div class="kpi"><span class="l">最高光強度 mW/cm²</span><span class="v"><i style="font-style:normal;color:var(--fs)">6</i> / <i style="font-style:normal;color:var(--rv)">3.9–5.9</i></span></div>
+      <div class="kpi"><span class="l">平台面積 cm²</span><span class="v"><i style="font-style:normal;color:var(--fs)">250.0</i> / <i style="font-style:normal;color:var(--rv)">250.6</i></span></div>
+      <div class="kpi"><span class="l">樹脂供給</span><span class="v"><i style="font-style:normal;color:var(--fs)">自動</i> / <i style="font-style:normal;color:var(--rv)">手動</i></span></div>
+    </div>
+  </div></div>
+</section>
+
+<section class="topic" data-t="ledger" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Form Studio 1 vs Revo 16K</span><h2>逐項規格對照</h2></div><div style="display:flex;gap:8px;font-size:12px"><span class="pill p-fs">FS1 優勢</span><span class="pill p-rv">Revo 優勢</span><span class="pill p-eq">相當</span></div></div>
+  <div class="t-body scroll"><div class="panel" style="padding:0;overflow:visible" id="ledger"></div><p class="small" style="color:var(--faint);margin-top:10px">資料來源：Formlabs 原廠資料、Phrozen 官方產品頁。速度換算為理論值。</p></div>
+</section>
+
+<section class="topic" data-t="faq" hidden>
+  <div class="t-head"><div class="l"><span class="eb">FAQ</span><h2>常見問題</h2><p>內容整理自 Formlabs 原廠 Form Studio 1 頁面。</p></div></div>
+  <div class="t-body scroll"><div id="faq" style="columns:2;column-gap:40px"></div></div>
+</section>
+
+<section class="topic" data-t="support" hidden>
+  <div class="t-head"><div class="l"><span class="eb">實威國際 · 在地支援</span><h2>從選購到上手，我們陪你走完</h2></div></div>
+  <div class="t-body"><div class="mosaic" style="grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr auto">
+    <div class="tile"><img data-m="scene_office" alt="辦公室裡的 Form Studio 1"><div class="cap"><span class="big">01</span><b>選對配置</b><span>依用途建議主機、樹脂槽與後處理組合，一次規劃完整。</span></div></div>
+    <div class="tile"><img data-m="a_grey" alt="各種 Alpha Grey 列印零件"><div class="cap"><span class="big">02</span><b>選對材料</b><span>從 Alpha 樹脂到工程材料，依零件需求建議用料與參數。</span></div></div>
+    <div class="tile"><img data-m="scene_studio" alt="工作室裡的 Form Studio 1 與 Wash+Cure" style="object-position:62% 40%"><div class="cap"><span class="big">03</span><b>快速上手</b><span>安裝與教育訓練，加上台灣在地技術支援。</span><span style="font-size:12.5px;color:#ffd2b8">到府安裝及現場技術支持與教育訓練，費用另計。</span></div></div>
+    <div style="grid-column:1/4;background:#1b1f24;color:#fff;border-radius:16px;padding:20px 26px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between">
+      <div style="display:flex;flex-direction:column;gap:2px"><b style="font-size:20px">預約實機展示</b><span class="small" style="color:#c9cfd5">歡迎洽詢實威國際 Formlabs 業務團隊。</span></div>
+      <button type="button" class="btn" data-goto="home">回到首頁</button>
+    </div>
+  </div></div>
+</section>
+
+
+<section class="topic" data-t="scanlu" hidden>
+  <div class="t-head"><div class="l"><span class="eb">3D 掃描解決方案</span><h2>3D 掃描產品總覽</h2><p>點選產品查看介紹。</p></div><button type="button" class="btn ghost" data-goto="start" style="min-height:40px;padding:6px 16px;font-size:14px">← 回首頁</button></div>
+  <div class="t-body"><div class="lu">
+    <section class="lu-row"><div class="lu-lab"><b>3D 掃描機</b><span class="mono">SCANOLOGY · ARTEC 3D</span></div>
+      <div class="lu-cards c3"><button type="button" class="lu-card" data-goto="s_simscan"><span class="im"><img data-m="sc_simscan" alt="SIMSCAN Gen2"></span><span class="tx"><b>SIMSCAN Gen2</b><span>掌上型雷射掃描，0.020 mm</span><i>介紹 →</i></span></button><button type="button" class="lu-card" data-goto="s_nimble"><span class="im"><img data-m="sc_trackscan" alt="NimbleTrack-C Gen2"></span><span class="tx"><b>NimbleTrack-C Gen2</b><span>無線光學追蹤，免貼點</span><i>介紹 →</i></span></button><button type="button" class="lu-card" data-goto="s_micro"><span class="im"><img data-m="sc_mi_prod" alt="Artec Micro II"></span><span class="tx"><b>Artec Micro II</b><span>桌上型全自動，0.005 mm</span><i>介紹 →</i></span></button></div></section>
+    <section class="lu-row"><div class="lu-lab"><b>軟體</b><span class="mono">HEXAGON GEOMAGIC</span></div>
+      <div class="lu-cards c2"><button type="button" class="lu-card" data-goto="s_cx"><span class="im"><img data-m="sc_cx_hero" alt="Geomagic Control X"></span><span class="tx"><b>Geomagic Control X</b><span>3D 檢測，比 CMM 快 7 倍</span><i>介紹 →</i></span></button><button type="button" class="lu-card" data-goto="s_dx"><span class="im"><img data-m="sc_dx_hero" alt="Geomagic Design X"></span><span class="tx"><b>Geomagic Design X</b><span>3D 逆向，掃描轉 CAD</span><i>介紹 →</i></span></button></div></section>
+  </div></div>
+</section>
+<section class="topic" data-t="s_simscan" hidden>
+  <div class="t-head"><div class="l"><span class="eb">SCANOLOGY · 手持雷射 3D 掃描器</span><h2>SIMSCAN Gen2：掌上型計量級掃描</h2><p>一手就能握住的掌上型雷射掃描器，適合車架、模具、設備內部等狹窄空間；快速、精細、深孔三種模式切換。</p></div><button type="button" class="btn ghost" data-goto="scanlu" style="min-height:40px;padding:6px 16px;font-size:14px">← 掃描產品</button></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis sc-vis"><img data-m="sc_simscan" alt="SIMSCAN Gen2" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">精度</span><span class="v">0.020 mm</span></div><div class="kpi"><span class="l">重量</span><span class="v">570 g</span></div><div class="kpi"><span class="l">量測速率</span><span class="v">580 萬次/秒</span></div><div class="kpi"><span class="l">掃描面積</span><span class="v">700 × 600 mm</span></div><div class="kpi"><span class="l">工作距離</span><span class="v">300 mm</span></div><div class="kpi"><span class="l">尺寸</span><span class="v">203 × 80 × 44 mm</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul class="sc-ul"><li><b>狹窄空間</b>：掌上尺寸伸進機台、車架與模穴內部</li><li><b>黑色與反光</b>：藍光雷射適應黑色、金屬反光表面</li><li><b>可接自動化</b>：可整合 SCANOLOGY 自動化 3D 量測系統</li></ul></div>
+      <div class="md-sec"><b class="h">規格</b><div class="panel" style="padding:0;overflow:hidden"><div class="kv"><span>型號</span><span>SIMSCAN 22／30／42 Gen2（另有無線版 SIMSCAN-E）</span></div><div class="kv"><span>體積精度</span><span>0.015 mm + 0.035 mm/m</span></div><div class="kv"><span>光源</span><span>11／17／27 組藍色交叉雷射；精細平行雷射；1 條深孔</span></div><div class="kv"><span>認證</span><span>ISO 17025，依 VDI/VDE 2634-3 驗證</span></div></div></div>
+      <p class="small" style="color:var(--faint)">資料來源：SCANOLOGY 原廠 SIMSCAN Gen2 產品頁</p>
+    </div>
+  </div></div>
+</section>
+<section class="topic" data-t="s_nimble" hidden>
+  <div class="t-head"><div class="l"><span class="eb">SCANOLOGY · 無線光學追蹤 3D 掃描系統</span><h2>NimbleTrack-C Gen2：追得更遠、掃得更快</h2><p>光學追蹤器即時定位掃描頭，免貼點；掃描頭與追蹤器皆內建電池與無線網卡，產線與現場都能直接作業。</p></div><button type="button" class="btn ghost" data-goto="scanlu" style="min-height:40px;padding:6px 16px;font-size:14px">← 掃描產品</button></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis sc-vis"><img data-m="sc_trackscan" alt="NimbleTrack-C Gen2" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">系統精度</span><span class="v">0.025 mm</span></div><div class="kpi"><span class="l">單掃描頭精度</span><span class="v">0.020 mm</span></div><div class="kpi"><span class="l">量測速率</span><span class="v">663 萬次/秒</span></div><div class="kpi"><span class="l">掃描面積</span><span class="v">500 × 600 mm</span></div><div class="kpi"><span class="l">追蹤距離</span><span class="v">單站 3,500 mm</span></div><div class="kpi"><span class="l">體積精度（3.5 m）</span><span class="v">0.060 mm</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul class="sc-ul"><li><b>極速掃描</b>：27 組藍色交叉雷射（54 條）、120 fps</li><li><b>追得更遠、掃得更大</b>：可多追蹤器串接，擴大量測範圍</li><li><b>五種模式</b>：超快速、超精細（17 條平行雷射）、深孔、大面積、自適應攝影測量</li><li><b>全無線、免貼點</b>：掃描頭與追蹤器內建電池與 Wi-Fi 6</li><li><b>選配</b>：智慧邊界檢測（孔、槽、邊緣）、i-Probe 光筆</li></ul></div>
+      <div class="md-sec"><b class="h">規格</b><ul class="sc-ul"><li><b>孔位精度</b>：0.050 mm</li><li><b>重量</b>：掃描頭 1.3 kg；追蹤器 2.2 kg</li><li><b>雷射等級</b>：Class II（人眼安全）</li><li><b>認證</b>：JJF1951、VDI/VDE 2634-3，ISO 17025</li></ul></div></div>
+      <p class="small" style="color:var(--faint)">資料來源：SCANOLOGY 原廠 NimbleTrack-C Gen2 產品頁</p>
+    </div>
+  </div></div>
+</section>
+<section class="topic" data-t="s_micro" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Artec 3D · 桌上型全自動 3D 掃描器</span><h2>Artec Micro II：放上去、按一下</h2><p>零件固定在轉台上，四顆相機與轉台多軸移動，依智慧路徑自動完成掃描，連孔洞與縫隙都看得到。</p></div><button type="button" class="btn ghost" data-goto="scanlu" style="min-height:40px;padding:6px 16px;font-size:14px">← 掃描產品</button></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis sc-vis"><img data-m="sc_mi_prod" alt="Artec Micro II" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">精度</span><span class="v">0.005 mm</span></div><div class="kpi"><span class="l">重複性</span><span class="v">0.002 mm</span></div><div class="kpi"><span class="l">物件尺寸</span><span class="v">20 × 20 × 15 cm</span></div><div class="kpi"><span class="l">資料速度</span><span class="v">100 萬點/秒</span></div><div class="kpi"><span class="l">相機</span><span class="v">4 顆 13 MP</span></div><div class="kpi"><span class="l">適用物件</span><span class="v">5 cm 以下至 20 cm</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul class="sc-ul"><li><b>一鍵自動</b>：放好零件按下開始，不需要掃描手法</li><li><b>看進孔洞</b>：多軸運動讓相機看進深孔與縫隙</li><li><b>重複性高</b>：0.002 mm 重複性，適合批次品管</li><li><b>應用</b>：品管、逆向、牙科、珠寶、鑑識、考古</li></ul></div>
+      <div class="sc-gal"><div class="tile white fit" style="border:1px solid var(--line)"><img data-m="sc_mi_use" alt="一鍵自動掃描"><div class="cap"><b>一鍵掃描</b></div></div><div class="tile white fit" style="border:1px solid var(--line)"><img data-m="sc_mi_clamp" alt="夾具固定小零件"><div class="cap"><b>夾具固定</b></div></div><div class="tile white fit" style="border:1px solid var(--line)"><img data-m="sc_mi_scan" alt="微米級掃描結果"><div class="cap"><b>掃描結果</b></div></div><div class="tile white fit" style="border:1px solid var(--line)"><img data-m="sc_mi_ring" alt="珠寶與文物"><div class="cap"><b>珠寶文物</b></div></div></div>
+      <p class="small" style="color:var(--faint)">資料來源：Artec 3D 原廠資料與 Micro II 發表資訊</p>
+    </div>
+  </div></div>
+</section>
+<section class="topic" data-t="s_cx" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Hexagon Geomagic · 3D 檢測軟體</span><h2>Control X：自動化 3D 檢測</h2><p>擷取並處理 3D 掃描器等設備的數據，透過比對、量測與結果分析，確保零件每個部位的品質。</p></div><button type="button" class="btn ghost" data-goto="scanlu" style="min-height:40px;padding:6px 16px;font-size:14px">← 掃描產品</button></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis sc-vis"><img data-m="sc_cx_hero" alt="Control X 色差檢測" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">檢測速度</span><span class="v">比 CMM 快 7 倍</span></div><div class="kpi"><span class="l">檢測成本</span><span class="v">最高降低 80%</span></div><div class="kpi"><span class="l">掃描器</span><span class="v">支援多種掃描器與 CMM 手臂</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul class="sc-ul"><li><b>易學易用</b>：少量甚至不需培訓就能開始取得檢測結果</li><li><b>快速</b>：以 CAD 核心為基礎的演算法，快速處理大量數據</li><li><b>功能完整</b>：CAD 匯入、網格處理、葉片分析等不需另購</li><li><b>智能量測</b>：自動辨識特徵，一次完成精準量測，減少重工</li><li><b>SCANOLOGY 直連</b>：2026.1 內建 DefinSight 外掛，可直接連線掃描器</li></ul></div>
+      <div class="sc-gal"><div class="tile white fit"><img data-m="sc_cx_steps" alt="多次修正後偏差變小"><div class="cap"><b>從誤差中學習，持續改善</b></div></div><div class="tile white fit"><img data-m="sc_cx_ui" alt="Control X 介面"><div class="cap"><b>CAD 核心直覺介面</b></div></div></div>
+      <p class="small" style="color:var(--faint)">資料來源：Hexagon 原廠（速度與成本為原廠數據）</p>
+    </div>
+  </div></div>
+</section>
+<section class="topic" data-t="s_dx" hidden>
+  <div class="t-head"><div class="l"><span class="eb">Hexagon Geomagic · 3D 逆向軟體</span><h2>Design X：從掃描到 CAD 最快的捷徑</h2><p>結合掃描數據處理與完整 CAD 設計功能，把掃描數據轉成以特徵為基礎、含設計歷程的參數模型。</p></div><button type="button" class="btn ghost" data-goto="scanlu" style="min-height:40px;padding:6px 16px;font-size:14px">← 掃描產品</button></div>
+  <div class="t-body"><div class="pp">
+    <div class="pp-vis sc-vis"><img data-m="sc_dx_hero" alt="Design X 逆向建模" class="pp-img"></div>
+    <div class="pp-info">
+      <div class="pp-kpis"><div class="kpi"><span class="l">方案</span><span class="v">DX Go／Plus／Pro</span></div><div class="kpi"><span class="l">CAD 整合</span><span class="v">LiveTransfer 到 SOLIDWORKS</span></div><div class="kpi"><span class="l">建模</span><span class="v">實體＋曲面混合建模</span></div></div>
+      <div class="md-sec"><b class="h">產品特色</b><ul class="sc-ul"><li><b>網格與點雲處理</b>：快速處理數百萬點的大型掃描數據</li><li><b>曲面建模</b>：自動與選擇性曲面工具，精確貼合網格</li><li><b>建模引導</b>：引導式工具，直接從網格擷取幾何特徵</li><li><b>即時分析</b>：Accuracy Analyzer 把模型與掃描數據直接比對</li><li><b>直接 CAD 整合</b>：帶著特徵歷程傳到 SOLIDWORKS（2026.1 支援 SOLIDWORKS 2026）</li></ul></div>
+      <div class="sc-gal"><div class="tile white fit"><img data-m="sc_dx_hood" alt="引擎蓋偏差分析"><div class="cap"><b>偏差分析</b></div></div><div class="tile white fit"><img data-m="sc_dx_sw" alt="傳到 SOLIDWORKS"><div class="cap"><b>LiveTransfer 到 SOLIDWORKS</b></div></div><div class="tile white fit"><img data-m="sc_dx_tire" alt="自由曲面重建"><div class="cap"><b>自由曲面重建</b></div></div></div>
+      <p class="small" style="color:var(--faint)">資料來源：Hexagon 原廠 Geomagic Design X 產品頁</p>
+    </div>
+  </div></div>
+</section>
+</main>
+<img class="p-logo" id="pLogo" alt="實威國際">
+<div class="pbar" id="pbar" hidden>
+  <button type="button" id="pPrev" aria-label="上一頁">‹</button>
+  <div class="pinfo"><b id="pTitle"></b><span id="pNum"></span></div>
+  <div class="pprog"><i id="pProg"></i></div>
+  <button type="button" id="pNext" aria-label="下一頁">›</button>
+  <button type="button" id="pFs" class="ptxt" title="全螢幕（F）">⛶</button>
+  <button type="button" id="pExit" class="ptxt" title="結束簡報（Esc）">結束</button>
+</div>
+<div id="wheelHint" class="wheel-hint" aria-live="polite"></div>
+<dialog class="md" id="alphaDlg" aria-labelledby="mdTitle">
+  <button type="button" class="md-x" id="mdClose" aria-label="關閉">×</button>
+  <div class="md-in"><div class="md-img"><img id="mdImg" alt=""><div class="cap" id="mdCap"></div></div><div class="md-body" id="mdBody"></div></div>
+</dialog>
+
+<script>
+var MEDIA={a_f4_enduse:"assets/a_f4_enduse.webp",a_f4_mold:"assets/a_f4_mold.webp",a_f4_flame:"assets/a_f4_flame.webp",a_f4_t2000:"assets/a_f4_t2000.webp",a_f1_wheel:"assets/a_f1_wheel.webp",a_f1_gf:"assets/a_f1_gf.webp",a_f1_fan:"assets/a_f1_fan.webp",a_f1_cf:"assets/a_f1_cf.webp",a_x_intake:"assets/a_x_intake.webp",a_x_housing:"assets/a_x_housing.webp",a_x_radio:"assets/a_x_radio.webp",
+  sc_mi_prod:"assets/sc_mi_prod.webp", sc_mi_use:"assets/sc_mi_use.webp", sc_mi_clamp:"assets/sc_mi_clamp.webp", sc_mi_scan:"assets/sc_mi_scan.webp", sc_mi_ring:"assets/sc_mi_ring.webp", sc_dx_sw:"assets/sc_dx_sw.webp", sc_app_reverse:"assets/sc_app_reverse.webp", sc_nt_ev:"assets/sc_nt_ev.webp", sc_nt_white:"assets/sc_nt_white.webp", sc_dx_hood:"assets/sc_dx_hood.webp", sc_dx_scanners:"assets/sc_dx_scanners.webp", sc_nt_title:"assets/sc_nt_title.webp", sc_nt_black:"assets/sc_nt_black.webp", sc_dx_tire:"assets/sc_dx_tire.webp", sc_nt_render:"assets/sc_nt_render.webp", sc_cx_ui:"assets/sc_cx_ui.webp", sc_trackscan:"assets/sc_trackscan.webp", sc_cx_steps:"assets/sc_cx_steps.webp", sc_simscan:"assets/sc_simscan.webp", sc_cx_green:"assets/sc_cx_green.webp", sc_dx_surf:"assets/sc_dx_surf.webp", sc_dx_hero:"assets/sc_dx_hero.webp", sc_cx_hero:"assets/sc_cx_hero.webp", sc_app_quality:"assets/sc_app_quality.webp",
+  fs1:"assets/fs1.webp", revo16k:"assets/revo16k.png", speaker:"assets/speaker.webp", speaker2:"assets/speaker2.webp",
+  arduino1:"assets/arduino1.webp", pavilion1:"assets/pavilion1.webp", pavilion2:"assets/pavilion2.webp",
+  wheels:"assets/wheels.webp", herovid:"assets/herovid.webp", backlight:"assets/backlight.webp", tank:"assets/tank.webp",
+  scene_home:"assets/scene_home.webp", scene_studio:"assets/scene_studio.webp", scene_office:"assets/scene_office.webp",
+  cell_ctrl:"assets/cell_ctrl.webp", cell_comp:"assets/cell_comp.webp", cell_alpha:"assets/cell_alpha.webp",
+  ingr1:"assets/ingr1.webp", ingr2:"assets/ingr2.webp", painted:"assets/painted.webp",
+  harmonic:"assets/harmonic.webp", a_fast:"assets/a_fast.webp", a_clear:"assets/a_clear.webp", a_grey:"assets/a_grey.webp",
+  a_white:"assets/a_white.webp", a_black:"assets/a_black.webp", balldrop:"assets/balldrop.webp", flex80:"assets/flex80.webp",
+  truecast:"assets/truecast.webp", reliability:"assets/reliability.png", preform:"assets/preform.webp", mobile:"assets/mobile.webp",
+  acc_tank:"assets/acc_tank.webp", tankcmp:"assets/tankcmp.webp", pf_model:"assets/pf_model.webp", pf_fast:"assets/pf_fast.webp", pf_clear:"assets/pf_clear.webp", pf_grey:"assets/pf_grey.webp", pf_white:"assets/pf_white.webp", pf_black:"assets/pf_black.webp", acc_wc:"assets/acc_wc.webp", acc_voc:"assets/acc_voc.webp", acc_x1:"assets/acc_x1.webp", acc_x2:"assets/acc_x2.webp", acc_flex:"assets/acc_flex.webp", wc_wash:"assets/wc_wash.webp", wc_cure:"assets/wc_cure.webp", e_tank:"assets/e_tank.png", e_tankpro:"assets/e_tankpro.png", e_flex:"assets/e_flex.png", e_bp:"assets/e_bp.png", e_wc:"assets/e_wc.png", e_basket:"assets/e_basket.png", e_cure:"assets/e_cure.png", l_volume:"assets/l_volume.webp", l_photo:"assets/l_photo.webp", l_scooter:"assets/l_scooter.webp", l_seat:"assets/l_seat.webp", l_lacrosse:"assets/l_lacrosse.webp", g_engine:"assets/g_engine.webp", g_clearcast:"assets/g_clearcast.webp", g_elastic:"assets/g_elastic.webp", g_silicone:"assets/g_silicone.webp", g_flame:"assets/g_flame.webp", g_enduse:"assets/g_enduse.webp", g_t2000:"assets/g_t2000.webp", g_mold:"assets/g_mold.webp", f_n12:"assets/f_n12.webp", f_n12t:"assets/f_n12t.webp", f_n12w:"assets/f_n12w.webp", f_n11:"assets/f_n11.webp", f_n12gf:"assets/f_n12gf.webp", f_n11cf:"assets/f_n11cf.webp", f_tpu:"assets/f_tpu.webp", x_chamber:"assets/x_chamber.webp", x_radio:"assets/x_radio.webp", x_blastcap:"assets/x_blastcap.webp", x_manual:"assets/x_manual.webp", x_finish:"assets/x_finish.webp", x_screen:"assets/x_screen.webp", x_drone:"assets/x_drone.webp", p_fuse1:"assets/p_fuse1.webp", p_fusex1:"assets/p_fusex1.webp", p_form4l:"assets/p_form4l.webp", v_highlights:"assets/v_highlights.webp", v_autofill:"assets/v_autofill.webp", v_toolless:"assets/v_toolless.webp", v_preform1:"assets/v_preform1.webp", v_printing:"assets/v_printing.webp", v_camera:"assets/v_camera.webp", fs1_crop:"assets/fs1_crop.webp", pf_tough:"assets/pf_tough.webp", pf_flex80:"assets/pf_flex80.webp", pf_truecast:"assets/pf_truecast.webp", logo_sw:"assets/logo_sw.png", cmp_fs1:"assets/cmp_fs1.webp", cmp_f4:"assets/cmp_f4.webp", washing:"assets/washing.webp", curing:"assets/curing.webp"
+};
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+
+/* speed tiles */
+var fmt=function(m){return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
+var SPEED=[['arduino1','Arduino 保護殼','Alpha Fast · 250 μm',[8,11,48,75]],['speaker','喇叭外殼原型','Alpha Fast · 250 μm',[103,137,429,945]],['pavilion2','亭台地形部件','Alpha Grey · 100 μm',[140,146,186,168]],['wheels','遙控車輪（2 個）','Alpha Grey · 100 μm',[135,153,226,227]]];
+function fmtB(m){var h=Math.floor(m/60),r=m%60;return (h?h+'<small>h</small> ':'')+(r||!h?r+'<small>m</small>':'')}
+function fmtT(m){return m<60?m+' 分':Math.floor(m/60)+' 小時'+(m%60?' '+(m%60)+' 分':'')}
+$('speed-grid').innerHTML=SPEED.map(function(s){var mx=Math.max.apply(null,s[3]),nm=['Form 4','一般 SLA','一般 FDM'];
+  return '<div class="sp"><div class="sp-p"><div class="sp-top"><div class="sp-big"><b>'+fmtB(s[3][0])+'</b><span>Form Studio 1</span></div><div class="sp-bar on"><i style="width:'+Math.max(4,s[3][0]/mx*100)+'%"></i></div><span class="sp-l">列印時間</span></div>'+
+  '<div class="sp-rows">'+s[3].slice(1).map(function(v,k){return '<div class="sp-r"><div class="sp-rh"><span>'+fmtT(v)+'</span><em>'+nm[k]+'</em></div><div class="sp-bar"><i style="width:'+Math.max(4,v/mx*100)+'%"></i></div></div>'}).join('')+'</div>'+
+  '<div class="sp-name"><b>'+s[1]+'</b><span>'+s[2]+'</span></div></div><div class="sp-img"><img data-m="'+s[0]+'" alt="'+s[1]+'"></div></div>'}).join('');
+
+/* alpha tiles */
+var ALPHA=[['Model','pf_model','深邃全霧面，捕捉最細紋理，上色效果極佳。','50 μm','40% 30%'],['Fast','pf_fast','最快 130 mm/hr，兩小時內印滿成型空間。','150 μm'],['Clear','pf_clear','光學透明，10 mm 厚透光率 78%。','100 μm'],['Grey','pf_grey','飽滿霧面灰，展示與配合件皆宜。','100 μm'],['White','pf_white','飽滿霧面白，展示與配合件皆宜。','100 μm'],['Black','pf_black','飽滿霧面黑，展示與配合件皆宜。','100 μm']];
+$('alpha-grid').innerHTML=ALPHA.map(function(a,i){return '<div class="tile alpha-t pf"><img data-m="'+a[1]+'" alt="以 Alpha '+a[0]+' 列印的零件"><button type="button" class="hit" data-alpha="'+i+'" aria-label="查看 Alpha '+a[0]+' 詳細資料"></button><span class="more">詳細資料 →</span><div class="cap"><span style="font-family:var(--display);font-size:26px;color:#fff;line-height:1.1"><b>ALPHA</b> '+a[0]+'</span><span>'+a[2]+'</span><span class="mono" style="font-size:11px">1 L · 主要層厚 '+a[3]+'</span></div></div>'}).join('');
+
+var ADV=[{"n": "Tough 1500", "img": "balldrop", "bg": "", "big": "韌性", "tag": "媲美 PP 的強度、剛性與韌性。", "tank": "需 Form Studio 1 樹脂槽 Pro", "desc": "具延展性的高韌性樹脂，強度、剛性與韌性接近聚丙烯（PP），適合原型、外殼、治具與夾具。Form Studio 1 使用專用的 Tough 1500（Form Studio 1）版本。", "kpi": [["顏色", "深灰"], ["斷裂伸長率", "155%"], ["熱變形溫度", "66°C @0.45 MPa"]], "feat": ["抗斷裂與抗衝擊，斷裂功為 V1 的 10 倍", "高伸長率，適合卡扣與順應性機構", "抗潛變性接近 PP", "高順應性 SLA 材料中耐溫與耐 UV 最佳"], "app": ["製造輔具", "最終使用零件", "快速原型", "卡扣與外殼"], "props": [["抗拉強度", "34 MPa"], ["拉伸模數", "1,460 MPa"], ["斷裂伸長率", "155%"], ["彎曲強度", "41 MPa"], ["彎曲模數", "1,370 MPa"], ["缺口 Izod", "42 J/m"], ["無缺口 Izod", "910 J/m"], ["斷裂功", "1,011 J/m"], ["熱變形溫度 @0.45 MPa", "66°C"], ["熱變形溫度 @1.8 MPa", "53°C"]], "note": "機械性質取自 Tough 1500 Resin V2 原廠資料（Form 4 版）。"}, {"n": "Flexible 80A V2", "img": "flex80", "bg": "", "big": "80A", "tag": "媲美 80A 澆注聚氨酯、TPU 與硬橡膠。", "tank": "Form Studio 1 樹脂槽或樹脂槽 Pro", "desc": "高回彈、耐撕裂的彈性體，手感接近 80A 澆注聚氨酯、TPU 與硬橡膠；霧面黑、表面不黏手。", "kpi": [["硬度", "Shore 83A"], ["斷裂伸長率", "230%"], ["顏色", "霧面黑"]], "feat": ["擺錘回彈 56%，為前一代的 4 倍", "撕裂強度與斷裂伸長率約為前一代 2 倍", "1,000 小時加速老化後保有 87% 斷裂伸長率", "霧面黑、表面不黏手"], "app": ["緩衝墊與外殼", "軟性嵌件與夾具", "吸震墊與握把", "密封件與墊片", "耐撕裂功能原型與最終零件"], "props": [["硬度（Shore A）", "83A"], ["抗拉強度", "10 MPa"], ["斷裂伸長率", "230%"], ["撕裂強度", "28 kN/m"], ["擺錘回彈", "56%"], ["Ross 彎曲疲勞", "12,800 次"], ["壓縮永久變形（25%）", "32%"]], "note": ""}, {"n": "True Cast", "img": "truecast", "bg": "", "big": "鑄造", "tag": "含蠟鑄造樹脂，直接脫蠟鑄成金屬。", "tank": "Form Studio 1 樹脂槽或樹脂槽 Pro", "desc": "含蠟樹脂，專為精密脫蠟鑄造設計，適合精細飾品與 5 mm 以內厚度的工程零件。", "kpi": [["顏色", "紫色"], ["最小層厚", "25 μm"], ["灰分", "0.03%"]], "feat": ["精密脫蠟鑄造，適合花絲等精細飾品", "適用厚度 5 mm 以內的零件", "灰分僅 0.03%，無高濃度（>50 ppm）過渡金屬"], "app": ["中、重型飾品", "紀念章", "小型雕像", "小型工程零件"], "props": [["灰分", "0.03%"], ["熱膨脹係數", "174.1 μm/m/°C"], ["最小層厚", "25 μm"], ["適用厚度", "≤ 5 mm"]], "note": ""}];
+function advVis(d,cls){return d.img?'<img data-m="'+d.img+'" alt="'+d.n+' 列印件">':'<div style="position:absolute;inset:0;background:'+d.bg+'"></div><span class="ph">'+d.big+'</span>'}
+var APH={'Tough 1500':'pf_tough','Flexible 80A V2':'pf_flex80','True Cast':'pf_truecast'};
+$('adv-grid').innerHTML=ADV.map(function(d,i){return '<article class="advc"><div class="advv"><img data-m="'+d.img+'" alt="'+d.n+' 示範影片"><span class="big">'+d.big+'</span></div><div class="advb"><b class="nm">'+d.n+' <span>Resin</span></b><p>'+esc(d.tag)+'</p><div class="advk">'+d.kpi.map(function(k){return '<div><span>'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div><p class="mono small" style="color:var(--faint)">'+esc(d.tank)+'</p><button type="button" class="btn ghost" data-adv="'+i+'" style="min-height:42px;padding:8px 18px;font-size:14px;align-self:flex-start;margin-top:auto">詳細資料 →</button></div></article>'}).join('');
+var TK=[["功能", "FS1 樹脂槽", "FS1 樹脂槽 Pro", "Form 4 樹脂槽"], ["樹脂攪拌用攪拌器", "N", "N", "Y|需另購專用攪拌器"], ["樹脂自動攪拌功能", "N", "N", "Y"], ["使用壽命", "約 75,000 層", "約 75,000 層", "約 75,000 層"], ["可堆疊收納", "Y", "Y", "Y"]],CR=[["樹脂", "FS1 樹脂槽", "FS1 樹脂槽 Pro"], ["Alpha 樹脂系列", "Y", "N"], ["Tough 1500 V2（Form Studio 1 用）", "N", "Y"], ["Flexible 80A 樹脂 V2", "Y", "N"], ["True Cast 樹脂", "Y", "N"], ["其他工程樹脂", "N", "Y"], ["BioMed 系列", "N", "N"], ["第三方樹脂", "N", "Y"]],CA=[["項目", "Form Studio 1", "Form 4 / Form 4B"], ["Form Studio 1 樹脂槽", "Y", "N"], ["Form Studio 1 樹脂槽 Pro", "Y", "N"], ["Form 4 樹脂槽", "N", "Y|需另購專用攪拌器"], ["Form Studio 1 建置平台", "Y", "N"], ["Form Studio 1 建置平台 Flex", "Y", "N"], ["Form 4 建置平台", "N", "Y"], ["Form 4 建置平台 Flex", "N", "Y"], ["VOC Extractor", "Y", "Y"]];
+function yn(c){var p=c.split('|');if(p[0]==='Y')return '<span class="yn y">✓ 支援</span>'+(p[1]?'<small>'+esc(p[1])+'</small>':'');if(p[0]==='N')return '<span class="yn n">✕ 不支援</span>';return esc(c)}
+function ctb(rows,fsCols,minw){return '<table class="ctb" style="min-width:'+minw+'px"><thead><tr>'+rows[0].map(function(h,j){return '<th class="'+(fsCols.indexOf(j)>=0?'fs':'')+'">'+esc(h)+'</th>'}).join('')+'</tr></thead><tbody>'+rows.slice(1).map(function(r){return '<tr>'+r.map(function(c,j){return j===0?'<th>'+esc(c)+'</th>':'<td class="'+(fsCols.indexOf(j)>=0?'fs':'')+'">'+yn(c)+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>'}
+
+var WB=[{"no": "01", "name": "清洗", "unit": "清洗桶", "img": "wc_wash", "anim": "washing", "lead": "關蓋攪動清洗，減少溶劑揮發；清洗完成後可將清洗籃提起晾乾。", "rows": [["清洗桶容量", "10 L"], ["攪拌方式", "磁力耦合葉輪"], ["相容溶劑", "IPA、TPM、Formlabs Resin Washing Solution"], ["Alpha 樹脂建議時間", "5 分鐘"], ["隨附", "附蓋清洗桶、清洗籃"]]}, {"no": "02", "name": "固化", "unit": "固化主機", "img": "wc_cure", "anim": "curing", "lead": "多方向 LED 均勻照射，玻璃轉盤可收納；列印完成後印表機螢幕會顯示建議時間。", "rows": [["固化光源", "24 顆多方向 LED，405 nm"], ["光源功率", "48 W（輻射功率 27.84 W）"], ["固化腔加熱", "無"], ["轉盤直徑", "24.0 cm"], ["最大零件高度", "24.5 cm"], ["Alpha 樹脂建議時間", "5 分鐘"], ["隨附", "固化轉盤"]]}],WCOM=[["機身尺寸", "33 × 30 × 44 cm"], ["重量", "10 kg"], ["電源", "100–240 VAC，最大 1 A，50–60 Hz，200 W"], ["建議操作環境", "18–28 °C"], ["相容印表機", "Form Studio 1、Form 4、Form 4B、Form 3/+、Form 3B/+、Form 2"]];
+$('wcBlocks').innerHTML=WB.map(function(b){return '<section class="band wcb"><div class="band-h"><span class="mono" style="color:var(--fs)">'+b.no+'</span><b>'+b.name+'</b><span class="small muted">'+b.unit+'</span></div><div class="wcb-media"><div class="tile white fit" style="border:1px solid var(--line)"><img data-m="'+b.img+'" alt="'+b.unit+'" style="padding:14px"></div><div class="tile"><img data-m="'+b.anim+'" alt="'+b.name+'模式"><div class="cap"><b>'+b.name+'模式</b></div></div></div><p class="muted" style="font-size:14px">'+b.lead+'</p><div class="panel" style="padding:0;overflow:hidden">'+b.rows.map(function(r){return '<div class="kv"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('')+'</div></section>'}).join('');
+
+/* home hotspots on the machine photo */
+function hmFit(){var box=document.querySelector('.hm-img'),f=document.querySelector('.hm-fig');if(!box||!f)return;var W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;var r=720/1000,w=Math.min(W,H*r);f.style.width=w+'px';f.style.height=(w/r)+'px'}
+window.addEventListener('resize',hmFit);
+
+var GIMG={'認識產品':['herovid','50% 50%'],'安心使用':['scene_home','30% 50%'],'應用與流程':['pavilion1','50% 50%'],'材料':['painted','40% 30%'],'規格':['acc_wc','50% 50%'],'比較':['cmp_f4','50% 30%'],'服務':['scene_office','40% 50%']};
+var GROUPS=[
+  ['認識產品',[['overview','總覽'],['lfd','LFD 技術'],['speed','列印速度'],['quality','零件品質']]],
+  ['安心使用',[['scenes','使用場景'],['resinsafe','樹脂安全'],['rel','可靠度']]],
+  ['應用與流程',[['apps','創作應用'],['learn10','10 分鐘上手'],['flow','操作簡便'],['camera','內建相機'],['soft','軟體與監控'],['wc','Wash+Cure']]],
+  ['材料',[['alpha','Alpha 樹脂'],['adv','進階材料'],['matcmp','材料比較']]],
+  ['規格',[['specs','機器'],['eco','Ecosystem（選配）']]],
+  ['比較',[['family','比較 Form 4'],['revo','比較 Phrozen'],['ledger','Phrozen 規格對照']]],
+  ['服務',[['faq','常見問題'],['support','在地支援']]]
+];
+$('home-grid').innerHTML=GROUPS.map(function(g,i){var im=GIMG[g[0]];return '<div class="gcard" style="grid-column:span '+(i<4?3:4)+'"><img data-m="'+im[0]+'" alt="'+g[0]+'" style="object-position:'+im[1]+'"><button type="button" class="hit" data-goto="'+g[1][0][0]+'" aria-label="進入「'+g[0]+'」"></button><div class="gc"><span class="gn">'+String(i+1).padStart(2,'0')+'</span><div class="gt"><b>'+g[0]+'</b><i>進入 →</i></div><div class="chips">'+g[1].map(function(t){return '<button type="button" data-goto="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div></div></div>'}).join('');
+
+var ACC=[
+  ['acc_tank','','Form Studio 1 樹脂槽','標準樹脂槽，為 Alpha 樹脂最佳化，速度、細節與表面品質最好。',['適用：Alpha 樹脂、Flexible 80A V2、True Cast','設計壽命 75,000 層以上','附可重複使用槽蓋，可疊放、樹脂直接存放','離型膜不可單獨更換，需整槽替換','不支援 Tough 1500 V2 與第三方樹脂']],
+  ['tank','cover','Form Studio 1 樹脂槽 Pro','耐化學性更廣的樹脂槽，開放材料模式必備。',['適用：所有支援的 Formlabs 樹脂，含 Tough 1500 V2','開放材料模式：可手動倒入第三方 405 nm 樹脂','設計壽命 75,000 層以上，附槽蓋','Alpha 樹脂可用但不建議，速度約為標準槽 60%','槽前方標籤或印表機狀態畫面可辨識槽型']],
+  ['acc_x2','','Form Studio 1 建置平台','標準成型平台，多備一片可不中斷列印。',['耐用鋁製列印表面','換材料或取件時，另一片可立即開始下一次列印','相容 Form Wash V2']],
+  ['acc_flex','','Form Studio 1 建置平台 Flex','可彎曲的快拆平台，取件不用鏟刀。',['不鏽鋼可彎曲表面，耐刮、耐用','Quick Release 技術：免工具、幾秒取下零件','可少支撐或無支撐直接列印在平台上','相容 Form Wash V2']],
+  ['acc_voc','','VOC Extractor（VOC 萃取器）','接在印表機上抽除列印時的揮發性有機物。',['前置濾網＋兩組活性碳濾芯','濾芯壽命約 330 列印小時，幾秒即可更換','三段風量，只在列印時運轉','130 × 130 × 198 mm · 相容 Form Studio 1、Form 4']]
+];
+function accCard(a){return '<div class="acc"><div class="im"><span class="opt">選配</span><img data-m="'+a[0]+'" class="'+a[1]+'" alt="'+a[2]+'"></div><div class="bd"><b>'+a[2]+'</b><p>'+a[3]+'</p><ul>'+a[4].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div></div>'}
+function accRow(a,ref){return '<div class="acc2'+(ref?' ref':'')+'"><div class="im"><img data-m="'+a[0]+'" class="'+a[1]+'" alt="'+a[2]+'">'+(ref?'<span class="opt" style="background:#1b1f24">對照</span>':'<span class="opt">選配</span>')+'</div><div class="bd"><b>'+a[2]+'</b><p>'+a[3]+'</p><ul>'+a[4].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div></div>'}
+var F4TANK=['tankcmp','','Form 4 樹脂槽','Form 4 / Form 4B 專用，供對照。',['支援樹脂攪拌（需另購專用攪拌器）與自動攪拌','壽命約 75,000 層，可堆疊收納','不適用 Form Studio 1']];
+var TK2=TK.map(function(r){return r.slice(0,3)}).concat([['相容機型','Form Studio 1','Form Studio 1']]);
+function sub(rows,keys){return [rows[0]].concat(rows.slice(1).filter(function(r){return keys.indexOf(r[0])>=0}))}
+var BANDS=[
+  ['01','樹脂槽','依材料選擇標準槽或 Pro。',
+    accRow(ACC[0])+accRow(ACC[1]),
+    '<div class="cmpbox"><b class="bt">樹脂槽功能對比</b><div class="panel" style="padding:0;overflow-x:auto">'+ctb(TK2,[1,2],380)+'</div><p class="small muted">Form Studio 1 的兩款樹脂槽都沒有攪拌功能，壽命相同、皆可堆疊收納。</p></div>'+
+    '<div class="cmpbox"><b class="bt">樹脂 × Form Studio 1 樹脂槽</b><div class="panel" style="padding:0;overflow-x:auto">'+ctb(CR.filter(function(r){return r[0]!=='BioMed 系列'}),[1,2],380)+'</div></div>'],
+  ['02','建置平台','標準鋁製或可彎曲 Flex。',
+    accRow(ACC[2])+accRow(ACC[3]),
+    ''],
+  ['03','VOC 萃取器','抽除列印時的揮發性有機物；Form Studio 1 與 Form 4 皆可用。',
+    accRow(ACC[4]),
+    '<div class="cmpbox"><b class="bt">VOC 萃取器 × 機型</b><div class="panel" style="padding:0;overflow-x:auto">'+ctb(sub(CA,['VOC Extractor']),[1],380)+'</div><div class="md-kpis" style="margin-top:4px"><div class="kpi"><span class="l">濾芯壽命</span><span class="v" style="font-size:20px">約 330 小時</span></div><div class="kpi"><span class="l">風量</span><span class="v" style="font-size:20px">三段</span></div><div class="kpi"><span class="l">尺寸</span><span class="v" style="font-size:20px">13×13×19.8 cm</span></div></div><p class="small muted">搭配 Alpha 樹脂與 Form Studio 1 列印時，取得 UL GREENGUARD Gold 低排放認證。</p></div>']
+];
+$('accBands').innerHTML=BANDS.map(function(b){return '<section class="band"><div class="band-h"><span class="mono" style="color:var(--fs)">'+b[0]+'</span><b>'+b[1]+'</b><span class="small muted">'+b[2]+'</span></div><div class="band-b"><div class="band-l'+(b[0]!=='03'?' two':'')+'">'+b[3]+'</div>'+(b[4]?'<div class="band-r">'+b[4]+'</div>':'')+'</div></section>'}).join('');
+
+document.querySelectorAll('[data-m]').forEach(function(n){n.loading='lazy';n.decoding='async';n.src=MEDIA[n.getAttribute('data-m')]});
+
+/* specs */
+$('spec1').innerHTML='<div style="padding:14px 16px;font-weight:700;border-bottom:1px solid var(--line)">Form Studio 1</div>'+[['列印技術','LFD（Low Force Display）MSLA'],['成型尺寸','20.0 × 12.5 × 23.5 cm（5.9 L）'],['XY 像素','35 μm（含反鋸齒）'],['光源','28 顆 LED，405 nm，最高 6 mW/cm²'],['列印速度','最高 130 mm/hr，一般樹脂 40 mm/hr'],['XY 公差','1–30 mm ±0.5%、31–80 mm ±0.2%（下限 ±0.08 mm）'],['樹脂加熱','最高 45°C'],['連線','Wi-Fi（2.4／5 GHz）、乙太網路、USB'],['相機','1080p，含補光燈'],['設備重量','14.3 kg'],['軟體','PreForm、Form Mobile、Dashboard（免費）'],['保固','1 年；可加購服務方案，最長 5 年']].map(function(r){return '<div class="kv"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>'}).join('');
+// accessories rendered before media resolution
+function tbl(rows,minw,cls){return '<div style="min-width:'+minw+'px">'+rows.map(function(r,i){return '<div class="cmp '+(cls||'')+'"'+(i===0?' style="background:#1b1f24;color:#fff;font-weight:700;border-top:0"':'')+'>'+r.map(function(c,j){return '<span'+(i===0&&j===1?' style="background:var(--fs)"':(j===0&&i>0?' style="font-weight:500;color:var(--muted)"':''))+'>'+esc(c)+'</span>'}).join('')+'</div>'}).join('')+'</div>'}
+var OFF=[["成型體積", ["20.0 × 12.5 × 23.5 cm", "5.9 公升"], ["20.0 × 12.5 × 21.0 cm", "5.3 公升"]], ["技術", ["MSLA"], ["MSLA"]], ["應用", ["A:雕像／模型", "A:概念模型", "B:功能性原型", "C:快速製作模具／治具", "C:最終使用零件"], ["B:雕像／模型", "B:概念模型", "A:功能性原型", "A:快速製作模具／治具", "A:最終使用零件"]], ["列印引擎", ["B:使用標準樹脂時列印速度最快", "6 mW/cm² 光強度", "28 顆 LED，搭配透鏡陣列與散熱系統", "A:最佳表面光潔度與細節", "35 μm 像素", "反鋸齒實現次像素解析度", "A:最佳精度", "列印力較低", "輕觸式支撐", "列印設定精度經過驗證", "B:良好的材料相容性", "樹脂可加熱至 45°C", "A:持久可靠", "5 套智慧控制系統", "LCD 使用壽命長", "耐用樹脂槽（兩種類型），壽命長"], ["A:所有樹脂皆可快速列印", "16 mW/cm² 光強度", "60 顆 LED，搭配透鏡陣列與散熱系統", "B:表面光潔度高、細節豐富", "50 μm 像素", "反鋸齒實現次像素解析度", "A:最佳精度", "列印力較低", "輕觸式支撐", "列印設定精度經過驗證", "A:最佳材料相容性", "樹脂可加熱至 45°C", "填充材料用樹脂攪拌器", "A:持久可靠", "6 套智慧控制系統", "LCD 使用壽命長", "耐用樹脂槽，壽命長"]], ["產品特點", ["A:即插即印", "出廠校準", "7 吋互動式觸控螢幕，7 種語言介面", "自動樹脂處理", "無異物偵測", "免工具取件", "相機（遠端監控）", "Wi-Fi、乙太網路、USB-C 2.0"], ["A:即插即印", "出廠校準", "7 吋互動式觸控螢幕，7 種語言介面", "自動樹脂處理", "異物偵測", "免工具取件", "相機（遠端監控）", "Wi-Fi、乙太網路、USB-C 2.0"]], ["可靠性", ["A:業界領先的可靠性", "測試進行中，預計達到 Form 4 的 99% 可靠性水準", "出廠測試，初期故障率極低"], ["A:業界領先的可靠性", "98.7% 列印成功率", "出廠測試，初期故障率極低"]], ["精確度", ["A:同級產品中精度最高", "1–30 mm 特徵：±0.5%（下限 ±0.08 mm）", "31–80 mm 特徵：±0.2%（下限 ±0.08 mm）", "81–150 mm 特徵：±0.03%（下限 ±0.08 mm）"], ["A:同級產品中精度最高", "1–30 mm 特徵：±0.15%（下限 ±0.02 mm）", "31–80 mm 特徵：±0.2%（下限 ±0.06 mm）", "81–150 mm 特徵：±0.3%（下限 ±0.15 mm）"]], ["材料", ["9 種樹脂", "A:通用材料", "選擇多：6 種樹脂", "列印速度：最高 130 mm/hr，平均 40 mm/hr", "B:功能性材料", "選擇有限：3 種樹脂", "列印速度：10–20 mm/hr（典型）"], ["23 種樹脂", "A:通用材料", "選擇最多：8 種樹脂", "列印速度：最高 100 mm/hr，平均 45 mm/hr", "A:功能性材料", "選擇最多：15 種樹脂", "列印速度：10–35 mm/hr（典型）"]], ["開放材料模式", ["A:已隨附"], ["B:適用軟體"]], ["安全性", ["A:可在桌面上安全使用", "低氣味樹脂", "所有樹脂皆提供安全資料表（SDS）", "防溢樹脂槽", "密閉式列印腔", "搭配 VOC 淨化器的空氣過濾排氣口", "搭配 VOC 淨化器與 Alpha 樹脂取得 UL GREENGUARD Gold 認證"], ["A:可在桌面上安全使用", "低氣味樹脂", "所有樹脂皆提供安全資料表（SDS）", "防溢樹脂槽", "密閉式列印腔", "搭配 VOC 淨化器的空氣過濾排氣口"]], ["軟體", ["A:功能強大、易用、免費", "PreForm 快速準備列印，並提供進階功能", "所有 Formlabs 樹脂的列印設定皆經驗證", "Dashboard 遠端監控、管理庫存與多台印表機", "Form Mobile 即時追蹤與縮時攝影", "遠端列印"], ["A:功能強大、易用、免費", "PreForm 快速準備列印，並提供進階功能", "所有 Formlabs 樹脂的列印設定皆經驗證", "Dashboard 遠端監控、管理庫存與多台印表機", "Form Mobile 即時追蹤與縮時攝影", "遠端列印"]], ["技術支援", ["A:專業支援", "1 年有限保固", "多語言電話與 Email 支援，回應迅速", "知識庫與影片教學", "Pro Service Plan"], ["A:專業支援", "1 年保固", "多語言電話與 Email 支援，回應迅速", "知識庫與影片教學", "最長 5 年的 Pro Service Plan"]]];
+var RTK={'A':['最佳','rt-a'],'B':['好','rt-b'],'C':['尚可','rt-c']};
+function cell(items){var h='',ul=[];function flush(){if(ul.length){h+='<ul>'+ul.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>';ul=[]}}
+  items.forEach(function(x){var m=/^([ABC]):(.*)$/.exec(x);if(m){flush();h+='<div class="it"><i class="rt '+RTK[m[1]][1]+'" style="font-style:normal">'+RTK[m[1]][0]+'</i>'+esc(m[2])+'</div>'}else ul.push(x)});flush();
+  if(!/class="it"/.test(h)&&items.length<=2)h='<div style="font-size:14.5px">'+items.map(esc).join('<br>')+'</div>';return h}
+$('specOff').innerHTML='<div style="min-width:560px"><div class="c2 c2img"><div></div><div><img src="'+MEDIA.cmp_fs1+'" alt="Form Studio 1"></div><div><img src="'+MEDIA.cmp_f4+'" alt="Form 4"></div></div><div class="c2 c2h"><div>項目</div><div>Form Studio 1</div><div>Form 4</div></div>'+OFF.map(function(r){return '<div class="c2"><div class="lab">'+esc(r[0])+'</div><div>'+cell(r[1])+'</div><div>'+cell(r[2])+'</div></div>'}).join('')+'</div><p class="small" style="color:var(--faint);padding:10px 18px">資料來源：Formlabs 原廠「比較 Formlabs 樹脂 3D 印表機」。</p>';
+
+/* ledger */
+var ROWS=[
+  ['列印技術','LFD（Low Force Display）MSLA','LCD MSLA，10.1 吋 16K 單色屏','fs'],
+  ['XY 像素','35 μm','14 × 19 μm','rv'],
+  ['光源','28 顆 LED + 客製平凸透鏡陣列，最高 6 mW/cm²','405 nm COB + 菲涅耳透鏡，3.9–5.9 mW/cm²，均勻度 ≥75%','fs'],
+  ['尺寸公差','1–30 mm ±0.5%（下限 ±0.08 mm）；31–80 mm ±0.2%','原廠官網未公布','fs'],
+  ['離型機構','Release Texture V2 + 可透氧膜樹脂槽','nFEP 離型膜','fs'],
+  ['列印速度','一般樹脂 40 mm/hr；Alpha Fast 最高 130 mm/hr','最高 676 層/hr（0.05 mm 層厚約 34 mm/hr，理論值）','eq'],
+  ['成型尺寸','200 × 125 × 235 mm','211.68 × 118.37 × 235 mm','eq'],
+  ['驗證材料','9 種驗證＋ 23 種相容 Formlabs 樹脂','Phrozen 樹脂系列，相容多數第三方 405 nm 樹脂','fs'],
+  ['第三方樹脂','開放材料模式內含，需搭配 Resin Tank Pro','開放，直接倒入即可','rv'],
+  ['環境與安全','UL GREENGUARD Gold（Alpha + VOC Extractor）；ISO 10993','內建活性碳空氣淨化、預留排氣孔','fs'],
+  ['樹脂供給','自動加料、液位感測','手動倒料','fs'],
+  ['加熱','樹脂加熱系統','腔體恆溫 30°C','eq'],
+  ['調平與感測','調平感測器、Z 軸力感測器、樹脂溫度與液位感測','輔助調平；異物偵測、脫落警示','eq'],
+  ['監控與連線','1080p 相機、Form Mobile；Wi-Fi、乙太網路','Phrozen GO App；USB、Wi-Fi、乙太網路','eq'],
+  ['切片軟體','PreForm（免費，內建驗證參數）','Chitubox','fs'],
+  ['後處理','Form Studio Wash+Cure；相容 Form Wash／Cure','Phrozen Wash & Cure Kit','eq'],
+  ['樹脂槽／離型膜','設計壽命 75,000+ 層；整槽替換','nFEP 膜可自行更換','eq'],
+  ['光源模組','LPU 可走服務方案','LCD 壽命 2,000+ 小時，保固不含','eq'],
+  ['保固與服務','1 年，30 天內可退；服務方案最長 5 年','1 年（LCD、離型膜等耗材除外）','fs']
+];
+var EDGE={fs:['FS1 優勢','p-fs'],rv:['Revo 優勢','p-rv'],eq:['相當','p-eq']};
+$('ledger').innerHTML='<div class="lrow lhead"><div>項目</div><div style="color:#9a3412">Form Studio 1</div><div style="color:#1f3a58">Revo 16K</div><div>對照</div></div>'+ROWS.map(function(r){var e=EDGE[r[3]];return '<div class="lrow"><div class="item"><b>'+esc(r[0])+'</b></div><div class="'+(r[3]==='fs'?'win-fs':'')+'">'+esc(r[1])+'</div><div class="'+(r[3]==='rv'?'win-rv':'')+'">'+esc(r[2])+'</div><div class="edge"><span class="pill '+e[1]+'">'+e[0]+'</span></div></div>'}).join('');
+
+/* faq: all answers visible */
+var FAQ=[["什麼是 Form Studio 1 Founders Edition？", "上市初期的限量版，可選石墨灰或限量配色，並附首瓶 Alpha 樹脂優惠等禮遇。"], ["Form Studio 1 的速度靠什麼技術？", "採用 MSLA 技術，背光模組以 28 顆高功率 LED 搭配準直透鏡，快速且均勻地固化樹脂。"], ["Form Studio 1 列印的零件精度如何？", "精度依特徵尺寸而定：1–30 mm ±0.5%、31–80 mm ±0.2%，下限 ±0.08 mm；35 μm 像素可呈現細微細節。"], ["學會使用 Form Studio 1 需要多久？", "多數使用者約 10 分鐘就能學會完整的列印流程。"], ["Form Studio 1 可以使用哪些材料？", "支援 6 種 Alpha 樹脂，以及 Tough 1500、Flexible 80A、True Cast；多數其他 Formlabs 樹脂可經手動調整使用，第三方 405 nm 樹脂則可透過開放材料模式列印。"], ["樹脂槽可以用多久？離型膜可以更換嗎？", "樹脂槽為耗材，妥善保養下壽命可達 75,000 層以上；離型膜不可單獨更換。"], ["可以遠端監控列印嗎？", "可以。內建相機可透過 Form Mobile App 或 Formlabs Dashboard 查看列印畫面與縮時影片。"], ["Form Studio 1 適合做什麼？", "桌上型樹脂列印，適合微縮模型、Cosplay 道具、原型、藝術創作、禮品與小量零件。"], ["Form Studio 1 有多快？", "多數列印在 2 小時內完成，印一件或排滿整個平台時間相同；Alpha Fast 樹脂最高可達 130 mm/hr。"], ["Form Studio 1 的可靠度如何？", "內部測試的成功率與 Form 4 相當（Form 4 獨立測試為 98.7%），完整可靠度測試仍在進行中。"], ["用什麼軟體準備列印？", "使用 Formlabs 免費的 PreForm，自動完成擺放方向、支撐與切片；不相容第三方切片軟體。"], ["標準樹脂槽與樹脂槽 Pro 有什麼不同？", "標準槽的離型膜專為 Alpha 樹脂設計；Tough 1500 V2 與多數第三方樹脂會損傷該離型膜，需使用樹脂槽 Pro。"], ["Form Studio 1 需要哪些後處理？", "零件以 IPA 或 Formlabs Resin Washing Solution 清洗後，再進行 UV 固化；可用 Form Studio Wash+Cure，或 Form Wash 與 Form Cure 自動完成。"], ["相機可以關閉嗎？", "可以：蓋上鏡頭蓋、在設定中關閉，或拔除相機排線；也可只關閉縮時攝影、保留相機。"]];
+$('faq').innerHTML=FAQ.map(function(f){return '<div class="qa"><b>'+esc(f[0])+'</b><span>'+esc(f[1])+'</span></div>'}).join('');
+
+/* rail + navigation */
+var OTHERS=['其他機型',[['form4','Form 4'],['form4b','Form 4／4L 應用'],['form4l','Form 4L'],['fuse1','Fuse 1+ 30W'],['fuse1b','Fuse 1+ 材料'],['fusex1','Fuse X1'],['fusex1b','Fuse X1 應用']]];
+var SCAN=['3D 掃描',[['scanlu','掃描產品總覽'],['s_simscan','SIMSCAN Gen2'],['s_nimble','NimbleTrack-C Gen2'],['s_micro','Micro II'],['s_cx','Control X'],['s_dx','Design X']]];
+var TOPICS=[['',[['start','首頁'],['lineup','3D 列印產品'],['home','Form Studio 1']]]].concat(GROUPS,[OTHERS,SCAN]);
+$('pLogo').src=MEDIA.logo_sw;var ORDER=[];TOPICS.forEach(function(g){g[1].forEach(function(t){ORDER.push(t)})});
+var h='',n=-1;TOPICS.forEach(function(g){if(g[0])h+='<div class="rail-group">'+g[0]+'</div>';g[1].forEach(function(t){n++;h+='<button type="button" class="rail-btn" data-goto="'+t[0]+'"><span class="n">'+(n>2?String(n-2).padStart(2,'0'):['⌂','◆','◆'][n])+'</span>'+t[1]+'</button>'})});$('rail').innerHTML=h;
+document.querySelectorAll('.topic').forEach(function(s){var i=ORDER.findIndex(function(t){return t[0]===s.dataset.t});var prev=ORDER[i-1],next=ORDER[i+1];var f=document.createElement('div');f.className='t-foot';
+  f.innerHTML='<div class="ft-l"><img class="ft-logo" src="'+MEDIA.logo_sw+'" alt="實威國際"><span class="mono small" style="color:var(--faint)">'+String(i).padStart(2,'0')+' / '+(ORDER.length-1)+'</span></div><div class="prog"><i style="width:'+(i/(ORDER.length-1)*100)+'%"></i></div><div class="navpair">'+(['start','lineup','scanlu'].indexOf(s.dataset.t)>=0?'':(s.dataset.t.indexOf('s_')===0?'<button type="button" data-goto="scanlu">⌂ 掃描產品</button>':['home','form4','form4b','form4l','fuse1','fuse1b','fusex1','fusex1b'].indexOf(s.dataset.t)>=0?'<button type="button" data-goto="lineup">⌂ 列印產品</button>':'<button type="button" data-goto="home">⌂ FS1 首頁</button>'))+(prev&&['home','lineup','start','scanlu'].indexOf(prev[0])<0?'<button type="button" data-goto="'+prev[0]+'">← '+prev[1]+'</button>':'')+(next?'<button type="button" class="next" data-goto="'+next[0]+'">'+next[1]+' →</button>':'')+'</div>';s.appendChild(f)});
+var cur='start';
+function go(id){setTimeout(function(){if(id==='home')hmFit()},0);if(!ORDER.some(function(t){return t[0]===id}))return;cur=id;
+  document.querySelectorAll('.topic').forEach(function(s){var on=s.dataset.t===id;s.hidden=!on;if(on){s.classList.remove('enter');void s.offsetWidth;s.classList.add('enter');var b=s.querySelector('.t-body');if(b)b.scrollTop=0}});
+  document.querySelectorAll('.rail-btn').forEach(function(b){b.setAttribute('aria-current',String(b.dataset.goto===id))});
+  var a=document.querySelector('.rail-btn[aria-current="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(window.innerWidth<=1000)window.scrollTo(0,0)}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-goto]');if(t)go(t.dataset.goto)});
+document.addEventListener('keydown',function(e){if(!$('welcome').classList.contains('off')){if(e.key==='Enter'&&!e.target.closest('#wlGo')){e.preventDefault();go('overview');startShow()}else if(e.key==='Escape'){e.preventDefault();wlClose()}return}if($('alphaDlg').open){if(e.key==='ArrowRight'){e.preventDefault();mdStep(1)}if(e.key==='ArrowLeft'){e.preventDefault();mdStep(-1)}return}var i=ORDER.findIndex(function(t){return t[0]===cur});
+  if(e.key==='ArrowDown'||e.key==='PageDown'||e.key==='ArrowRight'){e.preventDefault();go((ORDER[i+1]||ORDER[i])[0])}
+  if(e.key==='ArrowUp'||e.key==='PageUp'||e.key==='ArrowLeft'){e.preventDefault();go((ORDER[i-1]||ORDER[i])[0])}});
+function setRail(off){document.body.classList.toggle('rail-off',off);var b=$('railToggle');b.setAttribute('aria-expanded',String(!off));b.title=off?'展開主題選單':'收合主題選單';b.querySelector('.ic').textContent=off?'☰':'«';$('railAside').inert=off;try{localStorage.setItem('fs1-rail-off',off?'1':'0')}catch(e){}}
+$('railToggle').addEventListener('click',function(){setRail(!document.body.classList.contains('rail-off'))});
+if(window.innerWidth>1000)setRail(true);
+var ADET=[{"n": "Model", "tag": "細節最細、深邃全霧面，專為模型與公仔設計。", "desc": "中性色、深邃全霧面，上色均勻；細部清晰、尺寸精準，適合多件組裝模型。細薄特徵受力時會彎曲而不易斷裂。", "feat": ["深邃全霧面，上漆均勻", "細微特徵解析度與尺寸精度，適合多件組裝", "細薄特徵會彎曲而不易斷裂"], "app": ["比例模型", "公仔", "雕塑", "胸像", "微縮模型", "場景地形"], "lh": "50 μm（亦可 30 μm）", "sp": "平均 13 mm/hr", "color": "中性色 · 全霧面", "p": [40, 1980, 24, 57, 1660, 35, 49]}, {"n": "Fast", "tag": "最快 130 mm/hr，兩小時內印滿整個成型空間。", "desc": "快速列印的通用樹脂，適合反覆修改的原型。小零件幾分鐘完成；原廠表示強度與韌性超越類 ABS 樹脂與 ABS 線材。", "feat": ["最高 130 mm/hr（250 μm 層厚）", "150 μm 層厚平均 90 mm/hr", "原廠嚴格驗證列印參數，快速不犧牲成功率", "強度與韌性超越類 ABS 樹脂"], "app": ["快速原型（外形、配合、功能）", "初期外觀手感原型", "治具、夾具與收納", "兩小時內完成的大型零件"], "lh": "150 μm（最快 250 μm）", "sp": "平均 90 mm/hr · 最高 130 mm/hr", "color": "通用 · 高速", "p": [46, 2230, 34, 78, 2110, 37, 59]}, {"n": "Clear", "tag": "光學透明，表面品質可媲美壓克力。", "desc": "透明且色調中性，細節清晰、表面平滑、尺寸精準；可清楚展示內部結構。", "feat": ["光學透明：2 mm 厚透光率 83%、10 mm 厚 78%", "表面品質可媲美壓克力", "強度與韌性超越類 ABS 樹脂"], "app": ["透明外殼", "燈具與光學原型", "快速模具的模具與母模", "可看見內部結構的零件", "概念模型、配合原型、治具"], "lh": "100 μm", "sp": "平均 40 mm/hr", "color": "透明", "p": [38, 1870, 32, 63, 1800, 39, 57]}, {"n": "Grey", "tag": "飽滿霧面灰，外觀與功能件都適用。", "desc": "通用樹脂，細節銳利、表面平滑、尺寸精準；不論零件數量或大小，平均速度 40 mm/hr。零件可攻牙、鎖螺絲與切削。", "feat": ["飽滿霧面色澤、細節銳利", "平均 40 mm/hr，不受零件數量與大小影響", "強度與韌性超越類 ABS 樹脂", "零件可攻牙、鎖螺絲與切削"], "app": ["概念模型與配合原型", "治具、夾具與結構件", "功能組件", "工具、收納與替換零件", "模型與道具"], "lh": "100 μm", "sp": "平均 40 mm/hr", "color": "灰 · 霧面", "p": [43, 2150, 34, 75, 2080, 39, 55]}, {"n": "White", "tag": "飽滿霧面白，建築模型與角色扮演道具的首選。", "desc": "通用樹脂，細節清晰、霧面質感飽滿；平均 40 mm/hr，不受零件數量與大小影響。", "feat": ["細節清晰、飽滿霧面", "平均 40 mm/hr", "強度與韌性超越類 ABS 樹脂"], "app": ["概念模型與配合原型", "建築與地形模型", "比例模型與場景", "治具與夾具", "Cosplay 手環、面具與配件"], "lh": "100 μm", "sp": "平均 40 mm/hr", "color": "白 · 霧面", "p": [35, 1690, 26, 63, 1770, 34, 51]}, {"n": "Black", "tag": "霧面黑，印完即可展示、零件可直接組裝。", "desc": "通用樹脂，兼顧速度與外觀；細節銳利、表面平滑、尺寸精準，零件可直接展示並組裝。", "feat": ["霧面黑、細節銳利", "平均 40 mm/hr", "強度與韌性超越類 ABS 樹脂"], "app": ["概念模型", "配合原型", "展示模型", "功能組件", "治具與夾具", "工具、收納與替換零件"], "lh": "100 μm", "sp": "平均 40 mm/hr", "color": "黑 · 霧面", "p": [42, 2020, 36, 65, 1830, 33, 55]}];
+var PROPS=[['抗拉強度','MPa'],['拉伸模數','MPa'],['斷裂伸長率','%'],['彎曲強度','MPa'],['彎曲模數','MPa'],['缺口 Izod 衝擊','J/m'],['熱變形溫度 @0.45 MPa','°C']];
+var PMAX=PROPS.map(function(_,k){return Math.max.apply(null,ADET.map(function(d){return d.p[k]}))});
+var COMMON=['低氣味配方','液態樹脂經 OECD 439 評定為非皮膚刺激物','後處理零件符合 ISO 10993 長期（>30 天）皮膚接觸要求','搭配 Form Studio 1 與 VOC Extractor 取得 UL GREENGUARD Gold'];
+var mdIdx=0;
+function openAlpha(i){mdSet='alpha';$('mdImg').parentNode.classList.remove('pfw');$('mdImg').hidden=false;$('mdImg').parentNode.querySelectorAll('.phx').forEach(function(x){x.remove()});mdIdx=(i+ADET.length)%ADET.length;var d=ADET[mdIdx],a=ALPHA[mdIdx];
+  $('mdImg').parentNode.classList.add('pfm');$('mdImg').src=MEDIA[a[1]];$('mdImg').alt='以 Alpha '+d.n+' 列印的零件';$('mdImg').style.objectPosition=a[4]||'50% 50%';
+  $('mdCap').innerHTML='<span style="font-family:var(--display);font-size:40px;color:#fff;line-height:1"><b>ALPHA</b> '+d.n+'</span><span style="font-size:14px">'+esc(d.tag)+'</span>';
+  $('mdBody').innerHTML='<div><span class="eb">Alpha '+d.n+' Resin</span><h3 id="mdTitle" style="font-size:30px;margin-top:2px">Alpha '+d.n+' 樹脂</h3><p class="muted" style="margin-top:6px;font-size:14.5px">'+esc(d.desc)+'</p></div>'+
+   '<div class="md-kpis"><div class="kpi"><span class="l">主要層厚</span><span class="v" style="font-size:20px">'+d.lh+'</span></div><div class="kpi"><span class="l">列印速度</span><span class="v" style="font-size:20px">'+d.sp+'</span></div><div class="kpi"><span class="l">顏色／表面</span><span class="v" style="font-size:20px">'+d.color+'</span></div></div>'+
+   '<div class="md-sec"><b class="h">主要特色</b><ul>'+d.feat.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
+   '<div class="md-sec"><b class="h">推薦應用</b><div class="md-tags">'+d.app.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'+
+   '<div class="md-sec"><b class="h">機械性質（Form Studio Wash+Cure 室溫後固化 5 分鐘）</b>'+PROPS.map(function(pr,k){return '<div class="md-prop"><span>'+pr[0]+'</span><span class="bar"><i style="width:'+(d.p[k]/PMAX[k]*100)+'%"></i></span><span class="v">'+d.p[k].toLocaleString()+' '+pr[1]+'</span></div>'}).join('')+'<p class="small" style="color:var(--faint);margin-top:6px">長條為六種 Alpha 樹脂中的相對值（以最高者為滿格）。</p></div>'+
+   '<div class="md-sec"><b class="h">安全與相容</b><ul>'+COMMON.map(function(x){return '<li>'+x+'</li>'}).join('')+'<li>僅適用 Form Studio 1；搭配 Form Studio 1 樹脂槽、標準或 Flex 建置平台</li><li>後處理：≥90% IPA 或 Resin Washing Solution 清洗，晾乾 30 分鐘；建議後固化以達完整強度</li></ul></div>'+
+   '<div class="md-nav"><button type="button" id="mdPrev">← Alpha '+ADET[(mdIdx+5)%6].n+'</button><button type="button" id="mdNext">Alpha '+ADET[(mdIdx+1)%6].n+' →</button></div>'+
+   '<p class="small" style="color:var(--faint)">資料來源：Formlabs 原廠 Alpha 樹脂產品頁。</p>';
+  $('mdPrev').onclick=function(){openAlpha(mdIdx-1)};$('mdNext').onclick=function(){openAlpha(mdIdx+1)};
+  $('mdBody').scrollTop=0;var dl=$('alphaDlg');if(!dl.open)dl.showModal()}
+var mdSet='alpha';
+function openAdv(i){mdSet='adv';$('mdImg').parentNode.classList.remove('pfm');$('mdImg').parentNode.classList.remove('pfw');mdIdx=(i+ADV.length)%ADV.length;var d=ADV[mdIdx],N=ADV.length;
+  var im=$('mdImg'),box=im.parentNode;box.querySelectorAll('.phx').forEach(function(x){x.remove()});
+  if(d.img){im.hidden=false;im.src=MEDIA[APH[d.n]||d.img];im.alt=d.n+' 列印件';im.style.objectPosition='50% 50%';box.classList.add('pfw')}else{im.hidden=true;box.insertAdjacentHTML('afterbegin','<div class="phx" style="position:absolute;inset:0;background:'+d.bg+'"></div><span class="ph phx">'+d.big+'</span>')}
+  $('mdCap').innerHTML='<span style="font-family:var(--display);font-weight:700;font-size:36px;color:#fff;line-height:1.05">'+d.n+' <span style="font-weight:500;font-size:24px;color:#e7e2dc">Resin</span></span><span style="font-size:14px">'+esc(d.tag)+'</span>';
+  $('mdBody').innerHTML='<div><span class="eb">'+d.n+' Resin</span><h3 id="mdTitle" style="font-size:30px;margin-top:2px">'+d.n+' 樹脂</h3><p class="muted" style="margin-top:6px;font-size:14.5px">'+esc(d.desc)+'</p></div>'+
+   '<div class="md-kpis">'+d.kpi.map(function(k){return '<div class="kpi"><span class="l">'+k[0]+'</span><span class="v">'+k[1]+'</span></div>'}).join('')+'</div>'+
+   '<div class="md-sec"><b class="h">主要特色</b><ul>'+d.feat.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'+
+   '<div class="md-sec"><b class="h">推薦應用</b><div class="md-tags">'+d.app.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div></div>'+
+   '<div class="md-sec"><b class="h">材料性質</b><table class="md-tbl">'+d.props.map(function(r){return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>'}).join('')+'</table>'+(d.note?'<p class="small" style="color:var(--faint);margin-top:6px">'+esc(d.note)+'</p>':'')+'</div>'+
+   '<div class="md-sec"><b class="h">Form Studio 1 使用</b><ul><li>樹脂槽：'+esc(d.tank)+'</li><li>相容 Form Studio 標準或 Flex 建置平台</li><li>後處理：≥90% IPA 或 Resin Washing Solution 清洗</li></ul></div>'+
+   '<div class="md-nav"><button type="button" id="mdPrev">← '+ADV[(mdIdx+N-1)%N].n+'</button><button type="button" id="mdNext">'+ADV[(mdIdx+1)%N].n+' →</button></div>'+
+   '<p class="small" style="color:var(--faint)">資料來源：Formlabs 原廠材料產品頁。</p>';
+  $('mdPrev').onclick=function(){openAdv(mdIdx-1)};$('mdNext').onclick=function(){openAdv(mdIdx+1)};
+  $('mdBody').scrollTop=0;var dl=$('alphaDlg');if(!dl.open)dl.showModal()}
+function mdStep(k){if(mdSet==='adv')openAdv(mdIdx+k);else openAlpha(mdIdx+k)}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-adv]');if(b)openAdv(+b.dataset.adv)});
+document.addEventListener('click',function(e){var b=e.target.closest('[data-alpha]');if(b)openAlpha(+b.dataset.alpha)});
+$('mdClose').onclick=function(){$('alphaDlg').close()};
+$('alphaDlg').addEventListener('click',function(e){if(e.target===this)this.close()});
+
+/* material compare */
+var MATS=ADET.map(function(d,i){var a=ALPHA[i];return {n:'Alpha '+d.n,g:'Alpha',img:a[1],pos:a[4]||'50% 50%',v:{ts:d.p[0],tm:d.p[1],el:d.p[2],fs:d.p[3],fm:d.p[4],izod:d.p[5],hdt:d.p[6],layer:d.lh,speed:d.sp,color:d.color,tank:'Form Studio 1 樹脂槽',use:d.app.slice(0,3).join('、')}}}).concat([
+  {n:'Tough 1500',g:'進階',img:'balldrop',pos:'50% 50%',v:{ts:34,tm:1460,el:155,fs:41,fm:1370,izod:42,hdt:66,color:'深灰',tank:'樹脂槽 Pro',use:'製造輔具、最終零件、卡扣與外殼'}},
+  {n:'Flexible 80A V2',g:'進階',img:'flex80',pos:'50% 50%',v:{ts:10,el:230,hard:'83A',tear:28,color:'霧面黑',tank:'樹脂槽或樹脂槽 Pro',use:'緩衝墊、握把、密封件與墊片'}},
+  {n:'True Cast',g:'進階',img:'truecast',pos:'50% 50%',v:{layer:'最小 25 μm',color:'紫色',tank:'樹脂槽或樹脂槽 Pro',use:'飾品、紀念章、小型工程零件（脫蠟鑄造）'}}
+]);
+var MROWS=[['g','機械性質'],['ts','抗拉強度','MPa',1],['tm','拉伸模數','MPa',1],['el','斷裂伸長率','%',1],['fs','彎曲強度','MPa',1],['fm','彎曲模數','MPa',1],['izod','缺口 Izod 衝擊','J/m',1],['hdt','熱變形溫度 @0.45 MPa','°C',1],['hard','硬度（Shore A）','',0],['tear','撕裂強度','kN/m',1],['g','列印與使用'],['layer','主要層厚','',0],['speed','列印速度','',0],['color','顏色／表面','',0],['tank','樹脂槽','',0],['use','適合用途','',0]];
+var MC_DEF=[3,1,6],mcSel=MC_DEF.slice();
+function mcRender(){
+  $('mcPick').innerHTML=MATS.map(function(m,i){var on=mcSel.indexOf(i)>=0;return '<button type="button" class="mc-chip'+(m.g==='Alpha'?' pfc':'')+'" data-mc="'+i+'" aria-pressed="'+on+'"'+(!on&&mcSel.length>=4?' disabled':'')+'><img src="'+MEDIA[m.img]+'" alt="" style="object-position:'+m.pos+'"><span><small>'+m.g+'</small>'+m.n+'</span></button>'}).join('');
+  if(!mcSel.length){$('mcTable').innerHTML='<div class="mc-empty">請在上方點選要比較的材料。</div>';return}
+  var S=mcSel.map(function(i){return MATS[i]});
+  var h='<table class="mct"><thead><tr><th style="width:150px;background:#fff"></th>'+S.map(function(m){return '<th><div class="hd"><img class="'+(m.g==='Alpha'?'pft':'')+'" src="'+MEDIA[m.img]+'" alt="" style="object-position:'+m.pos+'"><b>'+m.n+'</b></div></th>'}).join('')+'</tr></thead><tbody>';
+  MROWS.forEach(function(r){
+    if(r[0]==='g'){h+='<tr><th colspan="'+(S.length+1)+'" style="background:#f3f2f0;color:var(--ink);font-weight:700;font-size:13px">'+r[1]+'</th></tr>';return}
+    if(S.every(function(m){return m.v[r[0]]==null}))return;
+    var vals=S.map(function(m){return m.v[r[0]]}),mx=r[3]?Math.max.apply(null,vals.filter(function(x){return typeof x==='number'})):null;
+    var cnt=vals.filter(function(x){return typeof x==='number'}).length;
+    h+='<tr><th>'+r[1]+'</th>'+vals.map(function(x){if(x==null)return '<td class="na">—</td>';
+      if(r[3]&&typeof x==='number'){var best=cnt>1&&x===mx;return '<td class="'+(best?'best':'')+'"><div class="num"><b>'+x.toLocaleString()+(r[2]?' '+r[2]:'')+'</b><span class="bar"><i style="width:'+(x/mx*100)+'%"></i></span></div></td>'}
+      return '<td>'+esc(String(x))+'</td>'}).join('')+'</tr>'});
+  h+='</tbody></table><p class="small" style="color:var(--faint);padding:10px 14px">橘色為所選材料中數值最高者。機械性質為 Formlabs 原廠資料；Alpha 樹脂為 Form Studio Wash+Cure 室溫後固化 5 分鐘；Tough 1500 取自 Form 4 版 V2 資料。「—」表示原廠未提供。</p>';
+  $('mcTable').innerHTML=h}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-mc]');if(!b)return;var i=+b.dataset.mc,k=mcSel.indexOf(i);if(k>=0)mcSel.splice(k,1);else if(mcSel.length<4)mcSel.push(i);mcRender()});
+$('mcReset').onclick=function(){mcSel=MC_DEF.slice();mcRender()};
+mcRender();
+
+/* welcome splash */
+var WL=[['fs1','fit']],wlI=0;
+function wlShow(i){wlI=(i+WL.length)%WL.length;var im=$('wlImg');im.src=MEDIA[WL[wlI][0]];im.className=WL[wlI][1]==='cover'?'cover':'';im.alt='Form Studio 1 圖片 '+(wlI+1);
+  }
+
+function wlClose(){$('welcome').classList.add('off');go('start')}
+function wlOpen(){wlShow(0);$('welcome').classList.remove('off');$('wlShow').focus({preventScroll:true});$('welcome').scrollTop=0}
+$('wlGo').onclick=wlClose;$('showWelcome').onclick=wlOpen;
+wlShow(0);
+
+/* mouse wheel: move between pages of the same topic group */
+var WG={};GROUPS.concat([OTHERS,SCAN]).forEach(function(g){g[1].forEach(function(x,k){WG[x[0]]={list:g[1],k:k}})});
+var wLock=0,wAcc=0,wT=0;
+function wheelHint(msg){var h=$('wheelHint');h.textContent=msg;h.classList.add('on');clearTimeout(h._t);h._t=setTimeout(function(){h.classList.remove('on')},900)}
+document.addEventListener('wheel',function(e){
+  if(window.innerWidth<=1000||!$('welcome').classList.contains('off')||$('alphaDlg').open)return;
+  if(e.target.closest('.rail,.mc-pick'))return;
+  var g=WG[cur];if(!g)return;
+  var dy=e.deltaY;if(Math.abs(dy)<Math.abs(e.deltaX))return;
+  /* pages with scrollable content: the wheel only scrolls, never changes page (even at the bottom) */
+  var b=document.querySelector('.topic:not([hidden]) .t-body');
+  if(b&&b.scrollHeight>b.clientHeight+2)return;
+  for(var el=e.target;el&&el!==document.body;el=el.parentElement){if(el.scrollHeight>el.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(el).overflowY))return}
+  e.preventDefault();
+  var now=Date.now();if(now<wLock)return;
+  if(now-wT>250)wAcc=0;wT=now;wAcc+=dy;if(Math.abs(wAcc)<60)return;
+  var nk=g.k+(wAcc>0?1:-1);wAcc=0;wLock=now+700;
+  if(present){pStep(nk<g.k?-1:1);return}
+  if(nk<0||nk>=g.list.length){wheelHint(nk<0?'已是本主題第一頁':'已是本主題最後一頁');return}
+  go(g.list[nk][0])},{passive:false});
+/* presentation mode: every page in order, one screen at a time */
+var present=false,pIdle=0;
+function pUpdate(){if(!present)return;var i=ORDER.findIndex(function(x){return x[0]===cur});var grp='';GROUPS.forEach(function(g){g[1].forEach(function(x){if(x[0]===cur)grp=g[0]})});
+  $('pTitle').textContent=(grp?grp+'｜':'')+ORDER[i][1];$('pNum').textContent=i+' / '+(ORDER.length-1);$('pProg').style.width=(i/(ORDER.length-1)*100)+'%';pWake()}
+function pWake(){var b=$('pbar');b.classList.remove('idle');clearTimeout(pIdle);pIdle=setTimeout(function(){b.classList.add('idle')},2500)}
+function pStep(k){var i=ORDER.findIndex(function(x){return x[0]===cur}),n=i+k;
+  if(n<1){wheelHint('已是第一頁');return}if(n>=ORDER.length){wheelHint('簡報結束・按 Esc 離開');return}go(ORDER[n][0]);pUpdate()}
+function fsOn(){var d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){})}catch(e){}}
+function fsOff(){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){})}catch(e){}}
+function startShow(){present=true;document.body.classList.add('present');$('welcome').classList.add('off');$('pbar').hidden=false;setRail(true);fsOn();go(['home','lineup','start','scanlu'].indexOf(cur)>=0?'overview':cur);pUpdate()}
+function endShow(){present=false;document.body.classList.remove('present');$('pbar').hidden=true;setRail(false);fsOff()}
+$('wlShow').onclick=function(){go('overview');startShow()};$('railShow').onclick=startShow;
+$('pPrev').onclick=function(){pStep(-1)};$('pNext').onclick=function(){pStep(1)};$('pExit').onclick=endShow;
+$('pFs').onclick=function(){document.fullscreenElement?fsOff():fsOn()};
+document.addEventListener('mousemove',function(){if(present)pWake()});
+document.addEventListener('click',function(e){if(present&&e.target.closest('[data-goto]'))setTimeout(pUpdate,0)});
+document.addEventListener('keydown',function(e){
+  if(!present||$('alphaDlg').open)return;
+  var k=e.key;
+  if(k===' '||k==='ArrowRight'||k==='ArrowDown'||k==='PageDown'){e.preventDefault();e.stopImmediatePropagation();pStep(1)}
+  else if(k==='ArrowLeft'||k==='ArrowUp'||k==='PageUp'||k==='Backspace'){e.preventDefault();e.stopImmediatePropagation();pStep(-1)}
+  else if(k==='Escape'){e.stopImmediatePropagation();endShow()}
+  else if(k==='f'||k==='F'){document.fullscreenElement?fsOff():fsOn()}
+},true);
+/* auto fullscreen: browsers only allow it after a user gesture, so enter it on the first click / key press */
+(function(){var done=false;function af(e){if(done)return;done=true;if(window.innerWidth<=1000)return;var d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){})}catch(err){}
+  document.removeEventListener('pointerdown',af,true);document.removeEventListener('keydown',af,true)}
+document.addEventListener('pointerdown',af,true);document.addEventListener('keydown',af,true)})();
+
+/* fullscreen button + re-enter fullscreen when going back to the home page (clicks count as a user gesture) */
+function fsEnter(){var d=document.documentElement;try{if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(function(){})}catch(e){}}
+function fsLabel(){var b=$('fsBtn');if(b)b.textContent=document.fullscreenElement?'⛶ 離開全螢幕':'⛶ 全螢幕'}
+$('fsBtn').addEventListener('click',function(e){e.stopPropagation();if(document.fullscreenElement){try{document.exitFullscreen()}catch(err){}}else fsEnter()});
+document.addEventListener('fullscreenchange',fsLabel);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-goto="start"]');if(b&&window.innerWidth>1000)fsEnter()});
+
+go('start');
+
+</script>
+</body>
+</html>
