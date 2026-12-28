@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>產品資料下載｜實威國際</title>
+<meta name="description" content="實威國際 產品介紹網頁與影片下載，依產品分類。">
+<style>
+:root{--or:#ff6a1f;--ink:#15171a;--mut:#5c636b;--line:#dfe2e5;--bg:#f3f4f5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.w{max-width:1160px;margin:auto;padding:0 20px}
+header{background:#0c0d0e;color:#fff}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:26px;padding-bottom:26px}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.3}
+.logo{background:#fff;border-radius:10px;padding:8px 12px;flex:none;display:block}.logo img{display:block;height:36px}
+nav{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+nav .w{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav button{font:inherit;font-weight:700;white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:7px 18px;min-height:44px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+section{padding:34px 0 10px}h2{margin:0;font-size:26px}.desc{margin:2px 0 20px;color:var(--mut)}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.m{aspect-ratio:16/10;background:#0c0d0e;position:relative}.m img,.m video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.m img{object-fit:cover;object-position:top}
+.b{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.k{color:#b94300;font-size:14px;font-weight:700}h3{margin:0;font-size:19px}.b p{margin:4px 0 14px;color:var(--mut);font-size:15px}
+.a{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.a a{flex:1 1 auto;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid var(--ink);color:var(--ink)}
+.a a.p{background:var(--or);border-color:var(--or);color:#15171a}
+a:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+footer{margin-top:34px;padding:22px 0 34px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}footer a{color:var(--ink)}
+@media(max-width:860px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="w"><h1>產品資料下載</h1><a class="logo" href="https://www.swtcim.com"><img src="logo.webp" alt="實威國際 SolidWizard"></a></div></header>
+<nav aria-label="產品類別"><div class="w" id="nav"></div></nav>
+<main class="w" id="main"></main>
+<footer><div class="w">實威國際　<a href="https://www.swtcim.com">www.SWTCIM.com</a></div></footer>
+<script>
+/* 新增產品：檔案放進 downloads/<id>/，在 P 加一筆即可，分類按鈕會自動出現 */
+var P=[
+ {id:'form4',name:'Form 4 系列',desc:'Formlabs 光固化 3D 列印機 Form 4、Form 4L',items:[
+  {k:'產品網頁',t:'Form 4 系列 產品導覽',d:'機器、材料、客戶案例與互動拆解。下載後用瀏覽器開啟。',img:'poster-guide.jpg',
+   a:[['下載 zip（17 MB）','Formlabs-Form4-guide.zip',1],['下載 html（24 MB）','Formlabs-Form4-guide.html',1],['線上看','Formlabs-Form4-guide.html',0]]},
+  {k:'影片',t:'介紹影片 橫版',d:'2 分鐘，1920×1080。適合簡報、電視、YouTube。',img:'poster.jpg',v:'Formlabs-Form4-video-1080p.mp4',
+   a:[['下載影片（41 MB）','Formlabs-Form4-video-1080p.mp4',1]]},
+  {k:'影片',t:'介紹影片 直版',d:'2 分鐘，1080×1920。適合手機、限時動態、Shorts。',img:'poster-vertical.jpg',v:'Formlabs-Form4-video-vertical.mp4',
+   a:[['下載影片（36 MB）','Formlabs-Form4-video-vertical.mp4',1]]}
+ ]}
+];
+var nav=document.getElementById('nav'),main=document.getElementById('main');
+main.innerHTML=P.map(function(p){var u=p.id+'/';return '<section id="'+p.id+'"><h2>'+p.name+'</h2><p class="desc">'+p.desc+'</p><div class="g">'+p.items.map(function(i){
+ return '<article class="c"><div class="m">'+(i.v?'<video controls playsinline preload="none" poster="'+u+i.img+'" src="'+u+i.v+'"></video>':'<img src="'+u+i.img+'" alt="'+i.t+' 畫面">')+'</div><div class="b"><span class="k">'+i.k+'</span><h3>'+i.t+'</h3><p>'+i.d+'</p><div class="a">'+
+ i.a.map(function(a,n){return '<a'+(n?'':' class="p"')+' href="'+u+a[1]+'"'+(a[2]?' download':' target="_blank" rel="noopener"')+'>'+a[0]+'</a>'}).join('')+'</div></div></article>'}).join('')+'</div></section>'}).join('');
+nav.innerHTML=(P.length>1?'<button data-c="">全部</button>':'')+P.map(function(p){return '<button data-c="'+p.id+'">'+p.name+'</button>'}).join('');
+function show(c){if(!P.some(function(p){return p.id===c}))c=P.length>1?'':P[0].id;
+ P.forEach(function(p){document.getElementById(p.id).hidden=!!c&&p.id!==c});
+ nav.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===c)})}
+nav.onclick=function(e){var b=e.target.closest('button');if(b){show(b.dataset.c);history.replaceState(null,'',b.dataset.c?'#'+b.dataset.c:location.pathname)}};
+show(location.hash.slice(1));
+</script></body></html>

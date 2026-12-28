@@ -11,3 +11,10 @@ Formlabs 3D 列印與 SCANOLOGY 3D 掃描產品導覽網頁版。
 
 - `form4.html`：Form 4／Form 4L 產品導覽，圖片影片都內嵌在檔案裡，可離線開啟
 - `form4-guide.zip`：同一份檔案的壓縮檔，方便用 LINE 或 Email 傳給同事
+
+## 產品資料下載頁（依產品分類）
+
+- `downloads/index.html`：公開下載頁，網址 https://coffee-who.github.io/product-guide/downloads/
+- `downloads/form4/`：Form 4 系列的產品網頁（html、zip）與介紹影片（橫版、直版），不含聯絡人與價格
+- 新增產品：檔案放進 `downloads/<產品代號>/`，在 `downloads/index.html` 的 `P` 清單加一筆
+- 更新檔案時沿用原檔名，分享出去的網址就不會變
