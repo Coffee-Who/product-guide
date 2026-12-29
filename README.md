@@ -22,4 +22,5 @@ Formlabs 3D 列印與 SCANOLOGY 3D 掃描產品導覽網頁版。
 - `downloads/scan/compare/`：NimbleTrack-C Gen2 vs KSCAN-X 規格比較（網頁與 PDF）
 - `downloads/tools/`：3D 列印 vs 射出開模 損益試算（示範數字）
 - 新增產品：檔案放進 `downloads/<產品代號>/`，在 `downloads/index.html` 對應分類（SOLIDWORKS、Formlabs、SCANOLOGY）的 `items` 加一筆，`dir` 寫資料夾名稱
+- 單一產品分享頁：`p/<代號>/`，只顯示該產品，沒有連回總頁。每筆 `items` 的 `s` 就是代號；改完 `downloads/index.html` 要執行 `node tools/build-share.js` 重新產生
 - 更新檔案時沿用原檔名，分享出去的網址就不會變

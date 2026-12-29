@@ -24,6 +24,7 @@ section{padding:34px 0 10px}h2{margin:0;font-size:26px}.desc{margin:2px 0 20px;c
 .a{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
 .a a{flex:1 1 auto;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid var(--ink);color:var(--ink)}
 .a a.p{background:var(--or);border-color:var(--or);color:#15171a}
+.a .s{flex:1 1 100%;font:inherit;font-weight:700;border-radius:10px;padding:9px 14px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 footer{margin-top:34px;padding:22px 0 34px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}footer a{color:var(--ink)}
 @media(max-width:860px){.g{grid-template-columns:1fr}}
@@ -33,40 +34,49 @@ footer{margin-top:34px;padding:22px 0 34px;color:var(--mut);font-size:14px;borde
 <main class="w" id="main"></main>
 <footer><div class="w">實威國際　<a href="https://www.swtcim.com">www.SWTCIM.com</a></div></footer>
 <script>
-/* 分三類：SOLIDWORKS、Formlabs、SCANOLOGY。新增產品：檔案放進 downloads/<資料夾>/，在該分類的 items 加一筆，dir 寫資料夾名稱 */
+/* 分三類：SOLIDWORKS、Formlabs、SCANOLOGY。新增產品：檔案放進 downloads/<資料夾>/，在該分類的 items 加一筆，dir 寫資料夾名稱。
+   s 是單獨分享頁的代號（網址 /product-guide/p/<代號>/），同一個產品寫同一個代號；改完 P 或 S 要執行 node tools/build-share.js 重新產生分享頁 */
 var P=[
  {id:'solidworks',name:'SOLIDWORKS',desc:'SOLIDWORKS 產品介紹互動簡報',items:[
-  {k:'需要密碼',t:'SOLIDWORKS 互動簡報',d:'工廠導覽、產品介紹、新增功能與常見問題。線上看需要密碼，要密碼或要下載請聯絡 Coffee。',img:'poster.jpg',
+  {s:'solidworks',k:'需要密碼',t:'SOLIDWORKS 互動簡報',d:'工廠導覽、產品介紹、新增功能與常見問題。線上看需要密碼，要密碼或要下載請聯絡 Coffee。',img:'poster.jpg',
    a:[['線上看（需密碼）','index.html',0]]}
  ]},
  {id:'formlabs',dir:'form4',name:'Formlabs',desc:'3D 列印機 Form 4 系列、Fuse X1 與試算工具',items:[
-  {k:'產品網頁',t:'Form 4 系列 產品導覽',d:'機器、材料、客戶案例與互動拆解。下載後用瀏覽器開啟。',img:'poster-guide.jpg',
+  {s:'form4',k:'產品網頁',t:'Form 4 系列 產品導覽',d:'機器、材料、客戶案例與互動拆解。下載後用瀏覽器開啟。',img:'poster-guide.jpg',
    a:[['下載 zip（17 MB）','Formlabs-Form4-guide.zip',1],['下載 html（24 MB）','Formlabs-Form4-guide.html',1],['線上看','Formlabs-Form4-guide.html',0]]},
-  {k:'影片',t:'介紹影片 橫版',d:'2 分鐘，1920×1080。適合簡報、電視、YouTube。',img:'poster.jpg',v:'Formlabs-Form4-video-1080p.mp4',
+  {s:'form4',k:'影片',t:'介紹影片 橫版',d:'2 分鐘，1920×1080。適合簡報、電視、YouTube。',img:'poster.jpg',v:'Formlabs-Form4-video-1080p.mp4',
    a:[['下載影片（41 MB）','Formlabs-Form4-video-1080p.mp4',1]]},
-  {k:'影片',t:'介紹影片 直版',d:'2 分鐘，1080×1920。適合手機、限時動態、Shorts。',img:'poster-vertical.jpg',v:'Formlabs-Form4-video-vertical.mp4',
+  {s:'form4',k:'影片',t:'介紹影片 直版',d:'2 分鐘，1080×1920。適合手機、限時動態、Shorts。',img:'poster-vertical.jpg',v:'Formlabs-Form4-video-vertical.mp4',
    a:[['下載影片（36 MB）','Formlabs-Form4-video-vertical.mp4',1]]},
-  {k:'產品網頁',t:'Form 4 系列 動態產品頁',d:'邊捲動邊看機器、材料、速度與後處理。適合現場展示。',img:'poster-motion.jpg',
+  {s:'form4',k:'產品網頁',t:'Form 4 系列 動態產品頁',d:'邊捲動邊看機器、材料、速度與後處理。適合現場展示。',img:'poster-motion.jpg',
    a:[['線上看','motion/index.html',0]]},
-  {dir:'fusex1',k:'導入指南',t:'Fuse X1 導入指南',d:'產品組成、場地規劃、列印時間、應用效益與列印流程。',img:'poster-guide.jpg',
+  {s:'fusex1',dir:'fusex1',k:'導入指南',t:'Fuse X1 導入指南',d:'產品組成、場地規劃、列印時間、應用效益與列印流程。',img:'poster-guide.jpg',
    a:[['線上看','index.html',0]]},
-  {dir:'tools',k:'試算',t:'3D 列印 vs 射出開模 損益試算',d:'算出單件成本、損益平衡數量與機台回本時間。預設值為示範，請換成實際數字。',img:'poster-pnl.jpg',
+  {s:'3dprint-vs-injection',dir:'tools',k:'試算',t:'3D 列印 vs 射出開模 損益試算',d:'算出單件成本、損益平衡數量與機台回本時間。預設值為示範，請換成實際數字。',img:'poster-pnl.jpg',
    a:[['線上看','3dprint-vs-injection.html',0],['下載 html','3dprint-vs-injection.html',1]]}
  ]},
  {id:'scanology',dir:'scan',name:'SCANOLOGY',desc:'SCANOLOGY、Artec 3D 掃描儀與 Geomagic Control X／Design X 軟體',items:[
-  {k:'產品網頁',t:'3D 掃描解決方案導覽',d:'認識 3D 掃描、機型介紹、軟體、產業應用與案例。下載後用瀏覽器開啟。',img:'poster-guide.jpg',
+  {s:'3d-scan',k:'產品網頁',t:'3D 掃描解決方案導覽',d:'認識 3D 掃描、機型介紹、軟體、產業應用與案例。下載後用瀏覽器開啟。',img:'poster-guide.jpg',
    a:[['下載 zip（10 MB）','SCANOLOGY-3D-scan-guide.zip',1],['下載 html（14 MB）','SCANOLOGY-3D-scan-guide.html',1],['線上看','SCANOLOGY-3D-scan-guide.html',0]]},
-  {k:'規格比較',t:'NimbleTrack-C Gen2 vs KSCAN-X',d:'免貼點光學追蹤與大範圍手持掃描的規格對照，A4 一頁。',img:'poster-compare.jpg',
+  {s:'nimbletrack-vs-kscan',k:'規格比較',t:'NimbleTrack-C Gen2 vs KSCAN-X',d:'免貼點光學追蹤與大範圍手持掃描的規格對照，A4 一頁。',img:'poster-compare.jpg',
    a:[['下載 PDF','compare/NimbleTrack-C-Gen2-vs-KSCAN-X.pdf',1],['線上看','compare/index.html',0]]}
  ]}
 ];
+/* 分享頁裡有兩筆以上資料的產品，在這裡寫標題與說明；只有一筆的自動用該筆的 t、d */
+var S={form4:{t:'Form 4 系列',d:'Formlabs Form 4 系列 3D 列印機：產品導覽、動態產品頁與介紹影片',img:'form4/poster-guide.jpg'}};
 var nav=document.getElementById('nav'),main=document.getElementById('main');
 main.innerHTML=P.map(function(p){return '<section id="'+p.id+'"><h2>'+p.name+'</h2><p class="desc">'+p.desc+'</p><div class="g">'+p.items.map(function(i){var u=(i.dir||p.dir||p.id)+'/';
  return '<article class="c"><div class="m">'+(i.v?'<video controls playsinline preload="none" poster="'+u+i.img+'" src="'+u+i.v+'"></video>':'<img src="'+u+i.img+'" alt="'+i.t+' 畫面">')+'</div><div class="b"><span class="k">'+i.k+'</span><h3>'+i.t+'</h3><p>'+i.d+'</p><div class="a">'+
- i.a.map(function(a,n){return '<a'+(n?'':' class="p"')+' href="'+u+a[1]+'"'+(a[2]?' download':' target="_blank" rel="noopener"')+'>'+a[0]+'</a>'}).join('')+'</div></div></article>'}).join('')+'</div></section>'}).join('');
+ i.a.map(function(a,n){return '<a'+(n?'':' class="p"')+' href="'+u+a[1]+'"'+(a[2]?' download':' target="_blank" rel="noopener"')+'>'+a[0]+'</a>'}).join('')+'<button type="button" class="s" data-s="'+i.s+'">複製'+(S[i.s]?' '+S[i.s].t:'')+' 分享連結</button></div></div></article>'}).join('')+'</div></section>'}).join('');
 nav.innerHTML=(P.length>1?'<button data-c="">全部</button>':'')+P.map(function(p){return '<button data-c="'+p.id+'">'+p.name+'</button>'}).join('');
-/* 舊的分享連結仍可用 */
-var OLD={form4:'formlabs',fusex1:'formlabs',tools:'formlabs',scan:'scanology'};
+/* 複製單一產品的分享連結：對方只看到這個產品 */
+main.onclick=function(e){var b=e.target.closest('.s');if(!b)return;var u=new URL('../p/'+b.dataset.s+'/',location.href).href,t=b.dataset.t||(b.dataset.t=b.textContent);
+ function ok(){b.textContent='已複製連結';setTimeout(function(){b.textContent=t},1800)}
+ function ask(){prompt('請複製這個連結',u)}
+ if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,ask);else ask()};
+/* 舊的分享連結：單一產品的轉到分享頁，其他的顯示該分類 */
+var ONE={form4:'form4',fusex1:'fusex1',tools:'3dprint-vs-injection'},OLD={scan:'scanology'},h=location.hash.slice(1);
+if(ONE[h])location.replace('../p/'+ONE[h]+'/');
 function show(c){c=OLD[c]||c;if(!P.some(function(p){return p.id===c}))c=P.length>1?'':P[0].id;
  P.forEach(function(p){document.getElementById(p.id).hidden=!!c&&p.id!==c});
  nav.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===c)})}
