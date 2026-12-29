@@ -4,8 +4,9 @@ const db=()=>new Promise((r,j)=>{const q=indexedDB.open('swview',1);q.onupgraden
 const get=async()=>{const d=await db();return new Promise(r=>{const q=d.transaction('k').objectStore('k').get('key');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})};
 const dec=async b=>crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b,0,12)},key,new Uint8Array(b,12));
 async function ready(nav){if(!key||nav){const k=await get();if(!k)return false;if(nav)try{const s=await(await fetch(B+'keys.json',{cache:'no-store'})).json();if(!s[k.id])return false}catch(x){}key=k.key}
- if(!map){const r=await fetch(B+'map.bin',{cache:'no-cache'});map=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())))}return true}
-self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
+ if(!map||nav)try{const r=await fetch(B+'map.bin?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const m=JSON.parse(new TextDecoder().decode(await dec(await r.arrayBuffer())));
+  if(map)for(const k of [...mem.keys()])if(!m[k]||m[k][0]!==map[k][0]){size-=map[k][1];mem.delete(k)}map=m}catch(x){if(!map)throw x}return true}
+self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{await self.clients.claim();for(const c of await self.clients.matchAll({type:'window'}))if(c.url.startsWith(B+'v/')&&c.frameType=='top-level')c.navigate(c.url).catch(()=>{})})()));
 self.addEventListener('message',e=>{if(e.data=='reset'){key=map=null;mem.clear();size=0;e.ports[0]&&e.ports[0].postMessage(1)}});
 const load=n=>{const m=map[n];let p=mem.get(n);if(p){mem.delete(n);mem.set(n,p);return p}
  p=fetch(B+'d/'+m[0]).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(dec);mem.set(n,p);size+=m[1];
