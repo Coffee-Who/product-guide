@@ -1,5 +1,5 @@
-/* 從 downloads/index.html 的 P、S 產生每個產品的單獨分享頁 p/<代號>/index.html。用法：node tools/build-share.js
-   分享頁只有該產品的內容，沒有分類選單，也沒有回下載總頁的連結。 */
+/* 從 downloads/index.html 的 P、S 產生每個分類與每個產品的分享頁 p/<代號>/index.html。用法：node tools/build-share.js
+   分享頁只有該分類或產品的內容，沒有分類選單，也沒有回下載總頁的連結。 */
 const fs=require('fs'),path=require('path'),root=path.join(__dirname,'..');
 const SITE='https://coffee-who.github.io/product-guide/';
 const src=fs.readFileSync(path.join(root,'downloads/index.html'),'utf8');
@@ -9,6 +9,8 @@ const css=grab('<style>','</style>').slice(7);
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const by={};
 P.forEach(p=>p.items.forEach(i=>{if(!i.s)throw Error('少了分享代號 s：'+i.t);(by[i.s]=by[i.s]||[]).push({...i,u:(i.dir||p.dir||p.id)+'/',brand:p.name})}));
+/* 每個分類一頁 */
+P.forEach(p=>{if(p.items.length<2&&by[p.id])return;by[p.id]=p.items.map(i=>({...i,u:(i.dir||p.dir||p.id)+'/'}));S[p.id]={t:p.name,d:p.desc,img:by[p.id][0].u+p.items[0].img}});
 for(const [s,items] of Object.entries(by)){
  const one=items.length===1,m=S[s]||{t:items[0].t,d:items[0].d,img:items[0].u+items[0].img};
  if(!one&&!S[s])throw Error('兩筆以上要在 S 寫標題：'+s);

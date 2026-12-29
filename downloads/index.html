@@ -24,7 +24,8 @@ section{padding:34px 0 10px}h2{margin:0;font-size:26px}.desc{margin:2px 0 20px;c
 .a{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
 .a a{flex:1 1 auto;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:9px 14px;border:1px solid var(--ink);color:var(--ink)}
 .a a.p{background:var(--or);border-color:var(--or);color:#15171a}
-.a .s{flex:1 1 100%;font:inherit;font-weight:700;border-radius:10px;padding:9px 14px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.s{font:inherit;font-weight:700;border-radius:10px;padding:9px 16px;min-height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 footer{margin-top:34px;padding:22px 0 34px;color:var(--mut);font-size:14px;border-top:1px solid var(--line)}footer a{color:var(--ink)}
 @media(max-width:860px){.g{grid-template-columns:1fr}}
@@ -35,7 +36,7 @@ footer{margin-top:34px;padding:22px 0 34px;color:var(--mut);font-size:14px;borde
 <footer><div class="w">實威國際　<a href="https://www.swtcim.com">www.SWTCIM.com</a></div></footer>
 <script>
 /* 分三類：SOLIDWORKS、Formlabs、SCANOLOGY。新增產品：檔案放進 downloads/<資料夾>/，在該分類的 items 加一筆，dir 寫資料夾名稱。
-   s 是單獨分享頁的代號（網址 /product-guide/p/<代號>/），同一個產品寫同一個代號；改完 P 或 S 要執行 node tools/build-share.js 重新產生分享頁 */
+   每個分類有一個分享頁 /product-guide/p/<分類 id>/；s 是單一產品分享頁的代號，同一個產品寫同一個代號；改完 P 或 S 要執行 node tools/build-share.js 重新產生分享頁 */
 var P=[
  {id:'solidworks',name:'SOLIDWORKS',desc:'SOLIDWORKS 產品介紹互動簡報',items:[
   {s:'solidworks',k:'需要密碼',t:'SOLIDWORKS 互動簡報',d:'工廠導覽、產品介紹、新增功能與常見問題。線上看需要密碼，要密碼或要下載請聯絡 Coffee。',img:'poster.jpg',
@@ -65,21 +66,21 @@ var P=[
 /* 分享頁裡有兩筆以上資料的產品，在這裡寫標題與說明；只有一筆的自動用該筆的 t、d */
 var S={form4:{t:'Form 4 系列',d:'Formlabs Form 4 系列 3D 列印機：產品導覽、動態產品頁與介紹影片',img:'form4/poster-guide.jpg'}};
 var nav=document.getElementById('nav'),main=document.getElementById('main');
-main.innerHTML=P.map(function(p){return '<section id="'+p.id+'"><h2>'+p.name+'</h2><p class="desc">'+p.desc+'</p><div class="g">'+p.items.map(function(i){var u=(i.dir||p.dir||p.id)+'/';
+main.innerHTML=P.map(function(p){return '<section id="'+p.id+'"><div class="h"><h2>'+p.name+'</h2><button type="button" class="s" data-s="'+p.id+'">複製 '+p.name+' 分享連結</button></div><p class="desc">'+p.desc+'</p><div class="g">'+p.items.map(function(i){var u=(i.dir||p.dir||p.id)+'/';
  return '<article class="c"><div class="m">'+(i.v?'<video controls playsinline preload="none" poster="'+u+i.img+'" src="'+u+i.v+'"></video>':'<img src="'+u+i.img+'" alt="'+i.t+' 畫面">')+'</div><div class="b"><span class="k">'+i.k+'</span><h3>'+i.t+'</h3><p>'+i.d+'</p><div class="a">'+
- i.a.map(function(a,n){return '<a'+(n?'':' class="p"')+' href="'+u+a[1]+'"'+(a[2]?' download':' target="_blank" rel="noopener"')+'>'+a[0]+'</a>'}).join('')+'<button type="button" class="s" data-s="'+i.s+'">複製'+(S[i.s]?' '+S[i.s].t:'')+' 分享連結</button></div></div></article>'}).join('')+'</div></section>'}).join('');
+ i.a.map(function(a,n){return '<a'+(n?'':' class="p"')+' href="'+u+a[1]+'"'+(a[2]?' download':' target="_blank" rel="noopener"')+'>'+a[0]+'</a>'}).join('')+'</div></div></article>'}).join('')+'</div></section>'}).join('');
 nav.innerHTML=(P.length>1?'<button data-c="">全部</button>':'')+P.map(function(p){return '<button data-c="'+p.id+'">'+p.name+'</button>'}).join('');
-/* 複製單一產品的分享連結：對方只看到這個產品 */
+/* 複製該分類的分享連結：對方只看到這個分類 */
 main.onclick=function(e){var b=e.target.closest('.s');if(!b)return;var u=new URL('../p/'+b.dataset.s+'/',location.href).href,t=b.dataset.t||(b.dataset.t=b.textContent);
  function ok(){b.textContent='已複製連結';setTimeout(function(){b.textContent=t},1800)}
  function ask(){prompt('請複製這個連結',u)}
  if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,ask);else ask()};
-/* 舊的分享連結：單一產品的轉到分享頁，其他的顯示該分類 */
-var ONE={form4:'form4',fusex1:'fusex1',tools:'3dprint-vs-injection'},OLD={scan:'scanology'},h=location.hash.slice(1);
+/* 帶 # 的分享連結一律轉到分享頁，不顯示其他分類 */
+var ONE={solidworks:'solidworks',formlabs:'formlabs',scanology:'scanology',scan:'scanology',form4:'form4',fusex1:'fusex1',tools:'3dprint-vs-injection'},h=location.hash.slice(1);
 if(ONE[h])location.replace('../p/'+ONE[h]+'/');
-function show(c){c=OLD[c]||c;if(!P.some(function(p){return p.id===c}))c=P.length>1?'':P[0].id;
+function show(c){if(!P.some(function(p){return p.id===c}))c=P.length>1?'':P[0].id;
  P.forEach(function(p){document.getElementById(p.id).hidden=!!c&&p.id!==c});
  nav.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.c===c)})}
-nav.onclick=function(e){var b=e.target.closest('button');if(b){show(b.dataset.c);history.replaceState(null,'',b.dataset.c?'#'+b.dataset.c:location.pathname)}};
-show(location.hash.slice(1));
+nav.onclick=function(e){var b=e.target.closest('button');if(b)show(b.dataset.c)};
+show('');
 </script></body></html>
