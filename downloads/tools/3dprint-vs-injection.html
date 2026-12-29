@@ -1,0 +1,259 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>3D列印 vs 射出開模 損益試算</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: two input panels (SLA / injection) feeding one results band with break-even, chart and quantity table */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --line:#d9dfe5; --fg:#1b232b; --muted:#5d6b78;
+  --sla:#e0631f; --sla-soft:#fbe7dc; --mold:#2c5f8a; --mold-soft:#dde8f2; --mark:#1b232b;
+  --body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12171c; --surface:#1a2128; --line:#2c3640; --fg:#e4e9ee; --muted:#93a1ae;
+  --sla:#f08447; --sla-soft:#3a2418; --mold:#6ea6d6; --mold-soft:#18293a; --mark:#e4e9ee; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12171c; --surface:#1a2128; --line:#2c3640; --fg:#e4e9ee; --muted:#93a1ae;
+  --sla:#f08447; --sla-soft:#3a2418; --mold:#6ea6d6; --mold-soft:#18293a; --mark:#e4e9ee; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:22px}
+h1{font-size:1.6rem;margin:0;text-wrap:balance;letter-spacing:.01em}
+.lede{color:var(--muted);margin:4px 0 0;max-width:68ch}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:12px;min-width:0}
+.panel h2{margin:0;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%}
+.sla .dot{background:var(--sla)} .mold .dot{background:var(--mold)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+.f{display:grid;gap:3px;min-width:0}
+.f label{font-size:.78rem;color:var(--muted);letter-spacing:.02em}
+.f .in{display:flex;align-items:center;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.f input{flex:1;min-width:0;border:0;background:transparent;color:var(--fg);font:500 .95rem var(--mono);padding:7px 8px;font-variant-numeric:tabular-nums}
+.f input:focus{outline:none}
+.f .in:focus-within{border-color:var(--fg)}
+.f .u{font-size:.72rem;color:var(--muted);padding-right:8px;white-space:nowrap}
+.sub{border-top:1px dashed var(--line);padding-top:10px;display:grid;gap:4px;font-size:.85rem}
+.row{display:flex;justify-content:space-between;gap:8px}
+.row span:last-child{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.row.total{font-weight:700;font-size:.95rem}
+.sla .row.total span:last-child{color:var(--sla)} .mold .row.total span:last-child{color:var(--mold)}
+.result{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:18px;min-width:0}
+.be{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:baseline}
+.be .big{font:600 2.2rem var(--mono);font-variant-numeric:tabular-nums}
+.be .cap{color:var(--muted);font-size:.85rem}
+.verdict{font-size:.95rem;max-width:70ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--muted);font:500 .82rem var(--body);padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--sla);outline-offset:-2px}
+.legend{display:flex;gap:16px;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.chartbox{overflow-x:auto}
+svg text{fill:var(--muted);font:11px var(--mono)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.85rem;min-width:520px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted);font-size:.78rem}
+td{font-family:var(--mono)}
+th:first-child,td:first-child{text-align:left}
+td.win{font-weight:600}
+td.win.s{color:var(--sla)} td.win.m{color:var(--mold)}
+.qrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem;color:var(--muted)}
+.qrow input[type=range]{flex:1;min-width:160px;accent-color:var(--fg)}
+.qrow output{font:600 .95rem var(--mono);color:var(--fg)}
+.notes{font-size:.82rem;color:var(--muted);display:grid;gap:4px;max-width:80ch}
+.notes p{margin:0}
+@media (max-width:420px){.fields{grid-template-columns:1fr}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>3D列印 vs 射出開模 損益試算</h1>
+    <p class="lede">輸入零件與製程參數，算出單件成本與損益平衡數量。預設值為示範用的小型 ABS/光固化零件，請換成實際報價。</p>
+  </header>
+
+  <section class="panels">
+    <div class="panel sla">
+      <h2><span class="dot"></span>3D 列印（光固化 SLA）</h2>
+      <div class="fields">
+        <div class="f"><label for="p_vol">零件體積</label><div class="in"><input id="p_vol" type="number" step="any" value="18"><span class="u">ml</span></div></div>
+        <div class="f"><label for="p_resin">樹脂單價</label><div class="in"><input id="p_resin" type="number" step="any" value="5000"><span class="u">NT$/L</span></div></div>
+      </div>
+      <div class="sub" id="slaBreak"></div>
+    </div>
+
+    <div class="panel mold">
+      <h2><span class="dot"></span>射出成型（開模量產）</h2>
+      <div class="fields">
+        <div class="f"><label for="m_mold">模具費</label><div class="in"><input id="m_mold" type="number" step="any" value="300000"><span class="u">NT$</span></div></div>
+        <div class="f"><label for="m_unit">射出單件成本</label><div class="in"><input id="m_unit" type="number" step="any" value="5"><span class="u">NT$/件</span></div></div>
+      </div>
+      <div class="sub" id="moldBreak"></div>
+    </div>
+  </section>
+
+  <section class="result">
+    <div class="be">
+      <div><div class="cap">損益平衡數量</div><div class="big" id="beN">—</div></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+
+    <div class="qrow">
+      <label for="q">目標數量</label>
+      <input id="q" type="range" min="0" max="5" step="0.01" value="3">
+      <output id="qOut">1,000 件</output>
+      <span id="qCmp"></span>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="圖表模式">
+        <button type="button" id="vTotal" aria-pressed="true">總成本</button>
+        <button type="button" id="vUnit" aria-pressed="false">單件成本</button>
+      </div>
+      <div class="legend"><span><i style="background:var(--sla)"></i>3D 列印</span><span><i style="background:var(--mold)"></i>射出成型</span></div>
+    </div>
+    <div class="chartbox"><svg id="chart" viewBox="0 0 900 340" width="100%" role="img" aria-label="成本對數量曲線"></svg></div>
+
+    <div class="tbl"><table>
+      <thead><tr><th>數量</th><th>3D 列印 單件</th><th>射出 單件</th><th>3D 列印 總額</th><th>射出 總額</th><th>較省</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table></div>
+
+    <div class="notes">
+      <p>計算方式：3D 列印＝體積×樹脂單價×數量。射出＝模具費＋單件成本×數量。</p>
+      <p>未計入：射出模具交期與改模費、表面處理、運費與稅。</p>
+    </div>
+  </section>
+
+  <section class="result roi">
+    <h2 style="margin:0;font-size:1.1rem">購買 Formlabs 機台回本試算</h2>
+    <div class="fields" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="f"><label for="r_price">機台總價(含清洗/固化設備)</label><div class="in"><input id="r_price" type="number" step="any" value="600000"><span class="u">NT$</span></div></div>
+      <div class="f"><label for="r_mold">每案省下的模具費</label><div class="in"><input id="r_mold" type="number" step="any" value="300000"><span class="u">NT$/案</span></div></div>
+      <div class="f"><label for="r_n">每年免開模案件數</label><div class="in"><input id="r_n" type="number" step="any" value="3"><span class="u">案/年</span></div></div>
+    </div>
+    <div class="be">
+      <div><div class="cap">回本時間</div><div class="big" id="rN">—</div></div>
+      <div class="verdict" id="rTxt"></div>
+    </div>
+    <div class="chartbox"><svg id="rchart" viewBox="0 0 900 260" width="100%" role="img" aria-label="累積節省對機台價格"></svg></div>
+    <div class="notes">
+      <p>回本月數＝機台總價 ÷(每案省下的模具費 × 每年案件數 ÷ 12)。只計模具費，不計列印耗材。機台價格為示範值，請填實際報價。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const v=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+const fmt=(n,d=0)=>isFinite(n)?n.toLocaleString('zh-TW',{maximumFractionDigits:d,minimumFractionDigits:d}):'—';
+let mode='total';
+
+function model(){
+  const vol=v('p_vol'),resin=v('p_resin'),labor=0,pf=0;
+  const sRes=vol/1000*resin, sVar=sRes;
+  const mold=v('m_mold'),mVar=v('m_unit');
+  const s=n=>n<=0?0:pf+sVar*n;
+  const m=n=>n<=0?0:mold+mVar*n;
+  return {sRes,labor,sVar,pf,mVar,mold,s,m};
+}
+function breakeven(M){
+  // search integer n where m(n) <= s(n); setup is stepwise so scan geometrically then refine
+  if(M.mVar>=M.sVar) return null;
+  let lo=1,hi=1; while(M.m(hi)>M.s(hi)){hi*=2;if(hi>1e9)return null}
+  lo=Math.max(1,Math.floor(hi/2));
+  while(lo<hi){const mid=Math.floor((lo+hi)/2); if(M.m(mid)<=M.s(mid))hi=mid; else lo=mid+1}
+  return lo;
+}
+function niceLog(x){return Math.pow(10,Math.ceil(Math.log10(x)))}
+function niceMax(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const f=x/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+function short(n){if(n>=1e8)return fmt(n/1e8,1)+'億';if(n>=1e4)return fmt(n/1e4,n>=1e5?0:1)+'萬';return fmt(n)}
+
+function render(){
+  const M=model(), be=breakeven(M);
+  $('slaBreak').innerHTML=`<div class="row"><span>樹脂</span><span>NT$ ${fmt(M.sRes,1)}</span></div><div class="row total"><span>每件變動成本</span><span>NT$ ${fmt(M.sVar,1)}</span></div>`;
+  $('moldBreak').innerHTML=`<div class="row"><span>模具費(一次性)</span><span>NT$ ${fmt(M.mold)}</span></div><div class="row total"><span>每件成本</span><span>NT$ ${fmt(M.mVar,2)}</span></div>`;
+  if(be){
+    $('beN').textContent=fmt(be)+' 件';
+    $('verdict').innerHTML=`少於 <b>${fmt(be)}</b> 件時 3D 列印較划算；超過後射出成型較省。在平衡點每件約 NT$ ${fmt(M.s(be)/be,1)}。`;
+  }else{
+    $('beN').textContent='無交點';
+    $('verdict').textContent='射出單件變動成本不低於 3D 列印，任何數量下 3D 列印都較省。請檢查參數。';
+  }
+  const q=Math.round(Math.pow(10,v('q')));
+  $('qOut').textContent=fmt(q)+' 件';
+  const qs=M.s(q)/q, qm=M.m(q)/q;
+  $('qCmp').innerHTML=`3D NT$ ${fmt(qs,1)}/件 · 射出 NT$ ${fmt(qm,1)}/件 · ${qs<qm?'3D 列印':'射出'}省 NT$ ${short(Math.abs(M.s(q)-M.m(q)))}`;
+
+  const base=[10,50,100,300,500,1000,3000,5000,10000,50000];
+  if(be&&!base.includes(be))base.push(be);
+  base.sort((a,b)=>a-b);
+  $('tb').innerHTML=base.map(n=>{const a=M.s(n),b=M.m(n),w=a<=b;return `<tr${n===be?' style="background:var(--bg)"':''}><td>${fmt(n)}${n===be?' ◆':''}</td><td class="${w?'win s':''}">${fmt(a/n,1)}</td><td class="${!w?'win m':''}">${fmt(b/n,1)}</td><td>${short(a)}</td><td>${short(b)}</td><td>${w?'3D 列印':'射出'}</td></tr>`}).join('');
+  drawChart(M,be,q);
+  renderROI(M);
+}
+
+function renderROI(M){
+  const price=v('r_price'),mold=v('r_mold'),n=v('r_n');
+  const monthly=mold*n/12;
+  if(monthly<=0){
+    $('rN').textContent='無法回本';
+    $('rTxt').textContent='請填入每案省下的模具費與每年案件數。';
+    $('rchart').innerHTML='';return;
+  }
+  const months=price/monthly, cases=price/mold;
+  $('rN').textContent=months<1?'不到 1 個月':fmt(months,1)+' 個月';
+  $('rTxt').innerHTML=`省下 <b>${fmt(Math.ceil(cases))}</b> 套模具就回本。平均每月省 <b>NT$ ${fmt(monthly)}</b>，一年約省 NT$ ${short(monthly*12)}。三年累計節省 NT$ ${short(monthly*36)}，扣掉機台後淨省 NT$ ${short(monthly*36-price)}。`;
+  const W=900,H=260,L=70,R=20,T=16,B=36,pw=W-L-R,ph=H-T-B;
+  const N=Math.max(12,Math.min(120,Math.ceil(Math.max(36,months*1.5)/6)*6));
+  const ymax=niceMax(Math.max(price,monthly*N)*1.05);
+  const X=m=>L+m/N*pw, Y=c=>T+ph-c/ymax*ph;
+  let g='';
+  for(let i=0;i<=4;i++){const t=ymax*i/4,y=Y(t);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${L-8}" y="${y+4}" text-anchor="end">${short(t)}</text>`}
+  const step=N<=24?3:N<=60?6:12;
+  for(let m=0;m<=N;m+=step){g+=`<text x="${X(m)}" y="${H-B+18}" text-anchor="middle">${m}</text>`}
+  g+=`<text x="${L+pw/2}" y="${H-2}" text-anchor="middle">月</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${Y(price)}" y2="${Y(price)}" stroke="var(--mold)" stroke-width="2" stroke-dasharray="6 4"/><text x="${W-R}" y="${Y(price)-6}" text-anchor="end" style="fill:var(--mold)">機台價格</text>`;
+  g+=`<path d="M${X(0)},${Y(0)}L${X(N)},${Y(monthly*N)}" stroke="var(--sla)" stroke-width="2.5" fill="none"/><text x="${X(N)-4}" y="${Math.max(T+12,Y(monthly*N)+14)}" text-anchor="end" style="fill:var(--sla)">累積節省</text>`;
+  if(months<=N){g+=`<circle cx="${X(months)}" cy="${Y(price)}" r="5" fill="var(--surface)" stroke="var(--mark)" stroke-width="2"/><text x="${X(months)+8}" y="${Y(price)+16}" style="fill:var(--fg)">第 ${fmt(months,1)} 個月回本</text>`}
+  $('rchart').innerHTML=g;
+}
+
+function drawChart(M,be,q){
+  const W=900,H=340,L=70,R=20,T=16,B=40,pw=W-L-R,ph=H-T-B;
+  const xmax=niceLog(Math.max(10000,(be||1)*4)), xmin=1;
+  const X=n=>L+Math.log10(n/xmin)/Math.log10(xmax/xmin)*pw;
+  const pts=[];for(let i=0;i<=200;i++)pts.push(Math.pow(10,Math.log10(xmax)*i/200));
+  let Y,yt=[],ylab;
+  if(mode==='total'){
+    const ymax=niceMax(Math.max(M.s(xmax),M.m(xmax))*1.02);
+    Y=c=>T+ph-c/ymax*ph; for(let i=0;i<=5;i++)yt.push(ymax*i/5); ylab=short;
+  }else{
+    const vals=pts.flatMap(n=>[M.s(n)/n,M.m(n)/n]);
+    const ymin=Math.pow(10,Math.floor(Math.log10(Math.min(...vals)))), ymax=Math.pow(10,Math.ceil(Math.log10(Math.max(...vals))));
+    Y=c=>T+ph-Math.log10(c/ymin)/Math.log10(ymax/ymin)*ph;
+    for(let e=Math.log10(ymin);e<=Math.log10(ymax)+1e-9;e++)yt.push(Math.pow(10,e)); ylab=n=>n<1?fmt(n,1):short(n);
+  }
+  const f=mode==='total'?(fn,n)=>fn(n):(fn,n)=>fn(n)/n;
+  const path=fn=>pts.map((n,i)=>(i?'L':'M')+X(n).toFixed(1)+','+Y(f(fn,n)).toFixed(1)).join('');
+  let g='';
+  yt.forEach(t=>{const y=Y(t);g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y+4}" text-anchor="end">${ylab(t)}</text>`});
+  for(let e=0;e<=Math.log10(xmax);e++){const n=Math.pow(10,e),x=X(n);g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph}" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 4"/><text x="${x}" y="${H-B+18}" text-anchor="middle">${short(n)}</text>`}
+  g+=`<text x="${L+pw/2}" y="${H-4}" text-anchor="middle">數量（件，對數刻度）</text>`;
+  g+=`<text x="14" y="${T+ph/2}" text-anchor="middle" transform="rotate(-90 14 ${T+ph/2})">${mode==='total'?'總成本 NT$':'單件成本 NT$（對數）'}</text>`;
+  g+=`<path d="${path(M.m)}" fill="none" stroke="var(--mold)" stroke-width="2.5"/>`;
+  g+=`<path d="${path(M.s)}" fill="none" stroke="var(--sla)" stroke-width="2.5"/>`;
+  if(be&&be<=xmax){const x=X(be),y=Y(f(M.s,be));g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph}" stroke="var(--mark)" stroke-width="1" stroke-dasharray="4 3"/><circle cx="${x}" cy="${y}" r="5" fill="var(--surface)" stroke="var(--mark)" stroke-width="2"/><text x="${x+8}" y="${T+12}" style="fill:var(--fg)">平衡 ${fmt(be)} 件</text>`}
+  if(q>=1&&q<=xmax){const x=X(q);g+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ph}" stroke="var(--muted)" stroke-width="1" opacity=".6"/><circle cx="${x}" cy="${Y(f(M.s,q))}" r="3.5" fill="var(--sla)"/><circle cx="${x}" cy="${Y(f(M.m,q))}" r="3.5" fill="var(--mold)"/>`}
+  $('chart').innerHTML=g;
+}
+
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',render));
+$('vTotal').onclick=()=>{mode='total';$('vTotal').setAttribute('aria-pressed','true');$('vUnit').setAttribute('aria-pressed','false');render()};
+$('vUnit').onclick=()=>{mode='unit';$('vUnit').setAttribute('aria-pressed','true');$('vTotal').setAttribute('aria-pressed','false');render()};
+render();
+</script>
+
+</body></html>

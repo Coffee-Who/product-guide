@@ -1,0 +1,735 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Fuse X1 導入指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: technical binder — sticky section index, hero with tour video, numbered sections that follow the real workflow order */
+:root{
+  --bg:#f3f4f5; --surface:#ffffff; --ink:#16191c; --muted:#5b636b; --line:#d9dde1;
+  --steel:#2b3137; --accent:#e8590c; --accent-soft:#fde8dc; --tint:#eceff1;
+  --display:"Archivo","Noto Sans TC",system-ui,sans-serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121518; --surface:#1b1f23; --ink:#e8eaec; --muted:#9aa3ab; --line:#2f353b;
+  --steel:#0b0d0f; --accent:#ff7a33; --accent-soft:#3a2216; --tint:#22272c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121518; --surface:#1b1f23; --ink:#e8eaec; --muted:#9aa3ab; --line:#2f353b;
+  --steel:#0b0d0f; --accent:#ff7a33; --accent-soft:#3a2216; --tint:#22272c; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.25;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* index bar */
+.index{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--steel);color:#e9ecef}
+.index .wrap{display:flex;gap:4px;overflow-x:auto;padding-block:0;scrollbar-width:none}
+.index a{color:#c9cfd5;text-decoration:none;font-size:14px;padding:12px 12px;white-space:nowrap;border-bottom:2px solid transparent}
+.index a:hover,.index a:focus-visible{color:#fff;border-bottom-color:var(--accent)}
+.index .brand{font-family:var(--display);font-weight:800;color:#fff;letter-spacing:.02em;margin-right:8px}
+
+/* hero */
+.hero{background:var(--steel);color:#eef0f2;padding-block:48px 56px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:48px;align-items:center}
+.eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.hero h1{font-size:clamp(34px,5vw,54px);font-weight:800;margin-top:10px;color:#fff}
+.hero h1 span{color:var(--accent)}
+.hero .lead{margin-top:16px;color:#c3c9cf;max-width:34em;font-size:17px}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#3d444b;margin-top:32px;border:1px solid #3d444b}
+.specs div{background:var(--steel);padding:14px 14px}
+.specs b{display:block;font-family:var(--mono);font-weight:500;font-size:19px;color:#fff;font-variant-numeric:tabular-nums}
+.specs small{color:#9aa3ab;font-size:12.5px}
+.video{position:relative}
+.video video{display:block;width:100%;max-width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;border-radius:6px}
+.video figcaption{font-size:12.5px;color:#9aa3ab;margin-top:8px}
+
+/* sections */
+section{padding-block:64px;border-bottom:1px solid var(--line)}
+.sec-head{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px 16px;align-items:baseline;margin-bottom:28px}
+.sec-no{font-family:var(--mono);font-size:14px;color:var(--accent);border-top:2px solid var(--accent);padding-top:6px}
+.sec-head h2{font-size:clamp(26px,3.4vw,34px);font-weight:700}
+.sec-head p{grid-column:2;color:var(--muted);max-width:44em}
+h3{font-size:19px;font-weight:700;margin:36px 0 12px}
+
+/* components */
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.part{background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.part img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 30%;display:block}
+.part .ph{aspect-ratio:4/3;background:var(--tint);display:grid;place-items:center;color:var(--muted);font-family:var(--mono);font-size:13px;text-align:center;padding:16px}
+.part .tx{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.part h4{margin:0;font-family:var(--display);font-size:17px}
+.part p{font-size:14.5px;color:var(--muted)}
+.dim{font-family:var(--mono);font-size:12.5px;color:var(--ink);background:var(--tint);padding:3px 8px;border-radius:3px;align-self:flex-start;margin-top:auto}
+
+.prods{display:grid;gap:28px}
+.prod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:28px}
+.prod.flip .prod-img{order:2}
+.prod-img{background:#fff;border-radius:6px;overflow:hidden;aspect-ratio:1;display:grid;place-items:center}
+.prod-img.dark{background:#0d0d0d}
+.prod-img img{width:100%;height:100%;object-fit:contain;display:block}
+.prod-tx{min-width:0;display:flex;flex-direction:column;gap:12px}
+.prod-tx h3{margin:0;font-size:clamp(28px,3.4vw,38px);font-weight:800}
+.prod-lead{color:var(--muted);font-size:15.5px}
+.feat{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px}
+.feat li{padding-left:18px;position:relative}
+.feat li::before{content:"";position:absolute;left:0;top:.72em;width:8px;height:2px;background:var(--accent)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:6px 0 0}
+.kv div{background:var(--surface);padding:10px 12px}
+.kv dt{font-size:12px;color:var(--muted)}
+.kv dd{margin:0;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.extras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.extras>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px}
+.extras img{width:84px;aspect-ratio:1;object-fit:cover;object-position:center 30%;border-radius:4px;display:block}
+.extras h4{margin:0 0 4px;font-family:var(--display);font-size:15px}
+.extras p{font-size:13.5px;color:var(--muted)}
+@media (max-width:860px){.prod{grid-template-columns:minmax(0,1fr);gap:20px;padding:18px}.prod.flip .prod-img{order:0}.prod-img{max-height:380px;aspect-ratio:auto;height:340px}.extras{grid-template-columns:minmax(0,1fr)}}
+
+.pw-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+.pw-row.flip .pw-fig{order:2}
+.pw-fig{margin:0;background:#fbf8f3;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.pw-fig img{display:block;width:100%;height:auto}
+.pw-tx{min-width:0}
+.pw-parts{margin:0;display:grid;gap:12px}
+.pw-parts div{border-left:2px solid var(--accent);padding-left:12px}
+.pw-parts dt{font-weight:700;font-size:15.5px}
+.pw-parts dt span{font-family:var(--mono);font-weight:400;font-size:12.5px;color:var(--muted);margin-left:4px}
+.pw-parts dd{margin:2px 0 0;font-size:14.5px;color:var(--muted)}
+.pw-note{margin-top:14px;font-size:14px;color:var(--muted)}
+.pw-steps-fig{display:grid;gap:18px}
+.pw-steps{margin:0;padding:0;list-style:none;display:grid;gap:10px;counter-reset:p}
+.pw-steps-fig .pw-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pw-steps li{counter-increment:p;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px 12px 46px;position:relative;font-size:14.5px;color:var(--muted)}
+.pw-steps li::before{content:counter(p);position:absolute;left:14px;top:11px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-family:var(--mono);font-size:12.5px;display:grid;place-items:center}
+.pw-steps b{color:var(--ink)}
+.pw-legend{margin-top:12px;font-size:13px;color:var(--muted)}
+@media (max-width:860px){.pw-row{grid-template-columns:minmax(0,1fr)}.pw-row.flip .pw-fig{order:0}.pw-steps-fig .pw-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.pw-steps-fig .pw-steps{grid-template-columns:minmax(0,1fr)}}
+
+.brandline{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo-plate{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px 10px}
+.logo-plate img{display:block;height:72px;width:auto}
+.brandline b{display:block;color:var(--ink);font-size:16px}
+.brandline span{font-size:13.5px}
+
+.comp-intro{color:var(--muted);font-size:14.5px;margin-bottom:16px}
+.comps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.comp{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.comp.wide{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.comp-img{background:#fff;display:grid;place-items:center;padding:12px}
+.comp-img img{display:block;width:100%;height:auto;max-height:440px;object-fit:contain}
+.comp figcaption{padding:16px 18px;border-top:1px solid var(--line)}
+.comp.wide figcaption{border-top:0;border-left:1px solid var(--line);align-self:center}
+.comp h4{margin:0 0 10px;font-family:var(--display);font-size:16px}
+.legend{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:14px}
+.legend li{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:center;gap:8px}
+.legend b{justify-self:start;min-width:26px;height:26px;padding:0 6px;border-radius:13px;background:#3b7de8;color:#fff;font-family:var(--mono);font-size:12px;font-weight:500;display:grid;place-items:center}
+@media (max-width:860px){.comps{grid-template-columns:minmax(0,1fr)}.comp.wide{grid-template-columns:minmax(0,1fr)}.comp.wide figcaption{border-left:0;border-top:1px solid var(--line)}}
+
+/* watermark: company mark tiled behind the content */
+body{position:relative}
+body::before{content:"";position:fixed;inset:-40%;z-index:0;pointer-events:none;background:var(--ink);opacity:.055;
+  -webkit-mask-image:url("watermark.png");mask-image:url("watermark.png");
+  -webkit-mask-size:300px auto;mask-size:300px auto;-webkit-mask-repeat:space;mask-repeat:space;
+  transform:rotate(-24deg)}
+.index,.hero,main,footer{position:relative;z-index:1}
+.index{position:sticky;z-index:10}
+
+.wf{background:var(--steel);color:#e9ecef;border-radius:8px;padding:28px;margin-bottom:12px}
+.wf-head h3{margin:0;color:#fff;font-size:clamp(20px,2.6vw,26px)}
+.wf-head p{color:#aab2ba;margin-top:6px}
+.wf-body{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.6fr);gap:24px;margin-top:22px;align-items:start}
+.wf-tabs{display:grid;gap:6px}
+.wf-tab{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:32px minmax(0,1fr);gap:2px 12px;padding:12px 14px;border-radius:6px;border:1px solid #3a4148;color:#c9cfd5}
+.wf-tab:hover{border-color:#5a636c}
+.wf-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wf-n{grid-row:span 2;width:28px;height:28px;border-radius:50%;border:1px solid #5a636c;display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+.wf-name{font-weight:700;font-size:16px;color:#fff;align-self:center}
+.wf-desc{display:none;font-size:14px;line-height:1.6;color:#b8c0c7}
+.wf-tab[aria-selected="true"]{background:#353c43;border-color:var(--accent)}
+.wf-tab[aria-selected="true"] .wf-n{background:var(--accent);border-color:var(--accent);color:#fff}
+.wf-tab[aria-selected="true"] .wf-desc{display:block}
+.wf-stage{position:relative;min-width:0}
+.wf-panel video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#000;border-radius:6px}
+.wf-ctrl{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:13px;color:#aab2ba}
+.wf-ctrl button{all:unset;cursor:pointer;padding:5px 14px;border:1px solid #5a636c;border-radius:4px;color:#fff;font-size:13px}
+.wf-ctrl button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){.wf{padding:18px}.wf-body{grid-template-columns:minmax(0,1fr)}.wf-stage{order:-1}}
+
+.sub{font-size:13px;color:var(--muted)}
+.temp{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.temp h4{margin:0 0 10px;font-family:var(--display);font-size:16px}
+.temps{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14.5px}
+.temps li{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.dot.ok{background:#2f9e5b}.dot.warn{background:#e0a100}.dot.bad{background:#d64545}
+.uses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.use{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.use-top h3{margin:6px 0 8px;font-size:clamp(24px,3vw,30px);font-weight:800}
+.use-fit{display:inline-block;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:3px}
+.use .feat b{color:var(--ink)}
+.use-watch{margin-top:auto;font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:860px){.uses{grid-template-columns:minmax(0,1fr)}}
+
+/* tables */
+.tbl{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;background:var(--tint);font-size:13.5px}
+tr:last-child td{border-bottom:0}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.hi{color:var(--accent);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:14px 16px;font-size:14.5px}
+.note b{color:var(--accent)}
+ul.facts{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+ul.facts b{font-weight:700}
+
+.layout-fig{margin:0 0 8px;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--surface)}
+.layout-fig img{display:block;width:100%;height:auto;background:#fff}
+.layout-fig figcaption{padding:10px 14px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line)}
+
+/* comparison */
+.slides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.slides figure{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.slides figure.wide{grid-column:1/-1}
+.slides img{display:block;width:100%}
+.slides figcaption{padding:10px 14px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line)}
+.bigstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:28px}
+.bigstat div{border-top:2px solid var(--ink);padding-top:10px}
+.bigstat b{font-family:var(--display);font-size:clamp(30px,4vw,42px);font-weight:800;display:block;line-height:1.1}
+.bigstat b em{font-style:normal;color:var(--accent)}
+.bigstat span{color:var(--muted);font-size:14px}
+
+/* flow */
+.flow{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px;overflow-x:auto}
+.flow svg{display:block;width:100%;min-width:620px;height:auto}
+.steps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px}
+.steps li::before{counter-increment:s;content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:15px;color:var(--accent);padding-top:2px}
+.steps h4{margin:0 0 4px;font-family:var(--display);font-size:16.5px}
+.steps p{font-size:14.5px;color:var(--muted)}
+.steps img{width:120px;aspect-ratio:1;object-fit:cover;object-position:center 30%;border-radius:4px;display:block}
+.steps .noimg{width:120px}
+.tag{font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:3px;margin-left:6px;white-space:nowrap}
+
+/* checklist */
+.checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.checks label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:11px 14px;font-size:14.5px;cursor:pointer}
+.checks input{accent-color:var(--accent);margin-top:5px;flex:none}
+.checks input:checked + span{color:var(--muted);text-decoration:line-through}
+
+footer{padding-block:40px 56px;color:var(--muted);font-size:13.5px}
+footer ul{padding-left:1.2em;margin:8px 0 16px}
+
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:minmax(0,1fr)}
+  .video{max-width:300px}
+  .parts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .two,.slides,.checks{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .parts{grid-template-columns:minmax(0,1fr)}
+  .bigstat{grid-template-columns:minmax(0,1fr)}
+  .sec-head{grid-template-columns:minmax(0,1fr)}
+  .sec-head p{grid-column:1}
+  .steps li{grid-template-columns:36px minmax(0,1fr)}
+  .steps img,.steps .noimg{grid-column:2;width:100%;max-width:220px}
+  .steps .noimg{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+section{scroll-margin-top:48px}
+</style>
+
+<nav class="index" aria-label="章節">
+  <div class="wrap">
+    <a class="brand" href="#top">Fuse X1</a>
+    <a href="#parts">產品組成</a>
+    <a href="#site">場地規劃</a>
+    <a href="#time">列印時間</a>
+    <a href="#use">應用效益</a>
+    <a href="#flow">列印流程</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow">Formlabs 工業級 SLS 3D 列印</div>
+      <h1>Fuse X1 <span>導入指南</span></h1>
+      <p class="lead">從場地規劃、列印時間到整套操作流程，一次看懂 Fuse X1 生態系統如何在您的工廠運作。</p>
+      <div class="specs">
+        <div><b>330×330×565</b><small>成形空間 mm</small></div>
+        <div><b>63 L</b><small>成形體積</small></div>
+        <div><b>120 W</b><small>雷射功率</small></div>
+        <div><b>≈ 24 h</b><small>單次列印週期</small></div>
+      </div>
+    </div>
+    <figure class="video" style="margin:0">
+      <video src="wf-2-print.mp4" controls playsinline muted preload="metadata" poster="wf-2-print.jpg" aria-label="Fuse X1 列印實機畫面"></video>
+      <figcaption>Fuse X1 列印實機畫面</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main>
+<section id="parts">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">01</div>
+      <h2>產品組成</h2>
+      <p>Fuse X1 生態系統由三台主要設備組成：印表機負責燒結列印，Fuse Sift X1 負責冷卻與粉末回收，Fuse Blast 負責清潔與表面處理。三台設備之間以可推動的成形倉與真空輸粉管路串接。</p>
+    </div>
+
+    <div class="prods">
+      <article class="prod">
+        <div class="prod-img dark"><img src="prod-fusex1.jpg" alt="Fuse X1 印表機正面"></div>
+        <div class="prod-tx">
+          <div class="eyebrow">印表機 · Industrial SLS Made Accessible</div>
+          <h3>Fuse X1</h3>
+          <p class="prod-lead">讓工業級 SLS 列印變得容易導入。大尺寸成形空間配合 120W 光纖雷射，大型零件當天就能完成，佔地只要同級設備的一半。</p>
+          <ul class="feat">
+            <li>成形空間 330 × 330 × 565 mm，體積堆疊密度可達 30% 以上</li>
+            <li>產能約為同級競品 3 倍、Fuse 1+ 30W 的 5 倍</li>
+            <li>AI Print Intelligence 列印失敗預防</li>
+            <li>1 小時完成安裝與上手，5 分鐘開始列印</li>
+          </ul>
+          <dl class="kv">
+            <div><dt>雷射</dt><dd>120 W 光纖雷射</dd></div>
+            <div><dt>產能</dt><dd>0.330 kg/hr</dd></div>
+            <div><dt>佔地</dt><dd>12.2 ft²（≈ 1.13 m²）</dd></div>
+            <div><dt>列印環境</dt><dd>氮氣</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="prod flip">
+        <div class="prod-img"><img src="prod-sift.jpg" alt="Fuse Sift X1 粉末回收站正面"></div>
+        <div class="prod-tx">
+          <div class="eyebrow">粉末回收 · Powder Recovery Reimagined</div>
+          <h3>Fuse Sift X1</h3>
+          <p class="prod-lead">成形倉列印完成後推入 Sift X1，在密閉手套箱內完成冷卻、取件與清粉。回收的粉末自動送往 Mix Kit，操作人員不必手動搬粉。</p>
+          <ul class="feat">
+            <li><b>大容量</b>：可存放 3–5 倉用過的粉末</li>
+            <li><b>零件取出口</b>：密閉工作區，粉末不外散</li>
+            <li><b>壓縮空氣清粉</b>：內建氣槍，數秒內吹淨零件</li>
+            <li><b>手套箱設計</b>：操作人員全程不直接接觸粉末</li>
+          </ul>
+          <dl class="kv">
+            <div><dt>機體尺寸</dt><dd>174 × 76.5 × 175 cm</dd></div>
+            <div><dt>電力</dt><dd>10A @ 240VAC</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <article class="prod">
+        <div class="prod-img"><img src="prod-blast.jpg" alt="Fuse Blast 自動噴砂機"></div>
+        <div class="prod-tx">
+          <div class="eyebrow">清潔拋光 · Finished Parts in 15 Minutes</div>
+          <h3>Fuse Blast</h3>
+          <p class="prod-lead">全自動的零件清潔與拋光設備。零件放進滾筒後自動噴砂，約 15 分鐘即可取出可交付的成品。</p>
+          <ul class="feat">
+            <li>全自動清潔與拋光，不需人工逐件噴砂</li>
+            <li>滾筒籃加大 50%，可放入更大的零件</li>
+            <li>內建離子除塵，防止粉塵回附零件表面</li>
+            <li>半光澤表面，可直接進行染色</li>
+          </ul>
+          <dl class="kv">
+            <div><dt>機體尺寸</dt><dd>100 × 75 × 175 cm</dd></div>
+            <div><dt>電力</dt><dd>3A @ 230VAC</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+
+    <h3>配套組件</h3>
+    <div class="extras">
+      <div><img src="still-unit.jpg" alt="成形倉推車"><div><h4>Build Unit 成形倉</h4><p>帶輪推車，在印表機與 Sift X1 間移動，5 分鐘內完成換倉。42 × 68 × 102 cm。</p></div></div>
+      <div><img src="still-mix.jpg" alt="Mix Kit 混粉站"><div><h4>Mix Kit 混粉站</h4><p>回收粉與新粉依 30% 更新率混合，再送回印表機。129 × 71 × 137 cm。</p></div></div>
+      <div><img src="still-load.jpg" alt="真空輸送機"><div><h4>真空輸送機</h4><p>掛載於印表機與 Mix Kit 上方，自動輸送粉末。</p></div></div>
+    </div>
+
+    <h3>Fuse X1 組成要件</h3>
+    <p class="comp-intro">依 Formlabs 快速入門指南的編號，標示印表機與成形倉各部位名稱。</p>
+    <div class="comps">
+      <figure class="comp wide">
+        <div class="comp-img"><img src="comp-front.webp" alt="Fuse X1 正面各部位編號" loading="lazy"></div>
+        <figcaption>
+          <h4>印表機正面</h4>
+          <ul class="legend">
+            <li><b>1</b>列印室檢修門</li>
+            <li><b>2</b>維護檢修門</li>
+            <li><b>3</b>使用者介面（觸控螢幕）</li>
+            <li><b>4</b>緊急停止按鈕</li>
+            <li><b>5</b>粉末卡匣插槽</li>
+            <li><b>6</b>濾網檢修門</li>
+            <li><b>7</b>Fuse X1 成形倉</li>
+            <li><b>8</b>成形倉把手</li>
+            <li><b>9</b>堆疊式狀態燈（綠／黃／紅）</li>
+            <li><b>10</b>料斗入口</li>
+            <li><b>11</b>料斗粉位觀察窗</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="comp wide">
+        <div class="comp-img"><img src="comp-chamber.webp" alt="Fuse X1 列印室內部各部位編號" loading="lazy"></div>
+        <figcaption>
+          <h4>列印室內部</h4>
+          <ul class="legend">
+            <li><b>12</b>石英管加熱器（8 支）</li>
+            <li><b>13</b>石英管支架</li>
+            <li><b>14</b>列印床</li>
+            <li><b>15a</b>左側粉槽（緩衝側）</li>
+            <li><b>15b</b>右側粉槽（料斗側）</li>
+            <li><b>16</b>刮刀框架</li>
+            <li><b>17</b>可見光攝影機視窗與清潔罩</li>
+            <li><b>18</b>雷射視窗與吹掃罩</li>
+            <li><b>19</b>紅外線攝影機視窗與吹掃室</li>
+            <li><b>20</b>刮刀（停在左側位置）</li>
+            <li><b>21</b>成形平台</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="comp">
+        <div class="comp-img"><img src="comp-conveyor.webp" alt="印表機上方的真空輸送機" loading="lazy"></div>
+        <figcaption>
+          <h4>頂部</h4>
+          <ul class="legend"><li><b>11</b>Fuse X1 真空輸送機</li></ul>
+        </figcaption>
+      </figure>
+
+      <figure class="comp">
+        <div class="comp-img"><img src="comp-rear.webp" alt="Fuse X1 背面接口與電源" loading="lazy"></div>
+        <figcaption>
+          <h4>背面</h4>
+          <ul class="legend">
+            <li><b>22</b>通訊埠（USB-A、乙太網路、USB-B）</li>
+            <li><b>23</b>電源開關</li>
+            <li><b>24</b>電源接線</li>
+          </ul>
+        </figcaption>
+      </figure>
+
+      <figure class="comp">
+        <div class="comp-img"><img src="comp-unit.webp" alt="Fuse X1 成形倉各部位編號" loading="lazy"></div>
+        <figcaption>
+          <h4>成形倉 Build Unit</h4>
+          <ul class="legend">
+            <li><b>1</b>成形倉鎖定插銷</li>
+            <li><b>2</b>成形倉把手</li>
+            <li><b>3</b>密封墊圈</li>
+            <li><b>4</b>腳輪</li>
+            <li><b>5</b>列印床（降下狀態）</li>
+          </ul>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="site">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">02</div>
+      <h2>場地規劃</h2>
+      <p>場地要同時備妥五項條件：設備間距與推車動線、專用電力、氮氣與壓縮空氣、溫濕度控制、有線網路。其中印表機 50A 硬接線與氮氣管路施工期最長，建議最先規劃。</p>
+    </div>
+
+    <figure class="layout-fig">
+      <img src="layout-dimensions.webp" alt="Fuse X1 生態系統設備尺寸與操作間距等角示意圖：Build Unit、Fuse X1、Fuse Sift X1、Mixer、Fuse Blast" width="1920" height="1080">
+      <figcaption>設備尺寸與操作間距示意（灰色區域為需淨空的操作空間）。圖中 Fuse X1 尺寸為機體本身 157 × 83 × 193 cm；含上方真空輸送機的整機尺寸為 241 × 243 × 241 cm。右上小圖：印表機後方需依法規留空，並預留製氮機位置。</figcaption>
+    </figure>
+
+    <h3>設備操作間距</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>設備</th><th>前方</th><th>側邊</th><th>備註</th></tr></thead>
+      <tbody>
+        <tr><td>Fuse X1 印表機</td><td class="num">≥ 1.0 m</td><td class="num">≥ 0.4 m</td><td>離牆 ≥ 20 cm；前方需留成形倉推出、轉向的空間</td></tr>
+        <tr><td>Fuse Sift X1</td><td class="num">≥ 61 cm</td><td class="num">左右各 ≥ 61 cm</td><td>成形倉由前方推入</td></tr>
+        <tr><td>Mix Kit</td><td class="num">≥ 61 cm</td><td class="num">左右各 ≥ 61 cm</td><td>建議緊鄰 Sift X1，縮短輸粉管路</td></tr>
+        <tr><td>Fuse Blast</td><td class="num">≥ 75 cm</td><td class="num">≥ 22.5 cm</td><td>可與印表機同室</td></tr>
+        <tr><td>備用成形倉</td><td>—</td><td>—</td><td>多倉輪替時，另留冷卻與停放位置</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>電力需求</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>設備</th><th>規格</th><th>接線方式</th></tr></thead>
+      <tbody>
+        <tr><td>Fuse X1</td><td>50A @ 200–240VAC 單相；典型 3.5 kW、最大 7.5 kW</td><td class="hi">硬接線（需電工施作）</td></tr>
+        <tr><td>Mix Kit</td><td>40A @ 208–240VAC</td><td class="hi">硬接線（需電工施作）</td></tr>
+        <tr><td>Fuse Sift X1</td><td>10A @ 240VAC（或 20A @ 120VAC）</td><td>IEC C19 插頭</td></tr>
+        <tr><td>真空輸送機</td><td>15A @ 100–240VAC，50/60Hz</td><td>IEC C19 插頭</td></tr>
+        <tr><td>Fuse Blast</td><td>3A @ 230VAC（或 6A @ 120VAC）</td><td>IEC C19 插頭</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="two" style="margin-top:36px">
+      <div>
+        <h3 style="margin-top:0">氣體供應</h3>
+        <ul class="facts">
+          <li><b>氮氣（印表機）</b>：純度 &gt; 99.5%，壓力 &gt; 50 psi，連續流量 ≥ 0.8 SCFM（22.65 L/min），入口氣溫 ≥ 18°C，⅜ NPT 接頭</li>
+          <li><b>壓縮空氣</b>：建議 25 SCFM，最低 12.7 SCFM；多台同時運轉可達 40+ SCFM</li>
+          <li><b>真空輸送機</b>：10 SCFM @ 100 psi（入口 86–116 psi）</li>
+          <li><b>氧氣偵測器</b>：機房需設置附警報的氧氣濃度監測器</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">環境與網路</h3>
+        <ul class="facts">
+          <li><b>溫度</b>：18–28°C，空調持續換氣</li>
+          <li><b>濕度</b>：印表機、後處理與粉末儲存區 ≤ 70% RH，無凝結</li>
+          <li><b>空氣品質</b>：避開木工、金屬加工等產生粉塵或火花的區域</li>
+          <li><b>網路</b>：RJ-45 有線乙太網（Gigabit），建議 Cat5e/Cat6 屏蔽線</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note" style="margin-top:28px"><b>台灣場地提醒</b>　夏季室內濕度常超過 70%，建議在印表機與粉末儲存區加裝除濕機，並以溫濕度計持續記錄。</div>
+
+    <h3>建議配置動線</h3>
+    <p style="max-width:44em">設備依「列印 → 清粉 → 混粉 → 回印表機」的順序沿牆排列。印表機前方留出推車通道，Sift X1 與 Mix Kit 相鄰（或另設後處理室），Fuse Blast 放在 Sift X1 旁。原則是成形倉推車的動線不交叉，氮氣鋼瓶或製氮機放在印表機後側。</p>
+  </div>
+</section>
+
+<section id="time">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">03</div>
+      <h2>列印時間比較</h2>
+      <p>與 Fuse 1+ 30W 相比，Fuse X1 列印大型零件的時間約減半。批量生產時，單件平均工時從約 18 分鐘降到約 6 分鐘。</p>
+    </div>
+
+    <div class="bigstat">
+      <div><b><em>½</em> 時間</b><span>霧燈飾板：10 小時 → 5 小時</span></div>
+      <div><b><em>8×</em> 件數</b><span>球閥滿倉：45 件 → 358 件</span></div>
+      <div><b><em>5×</em> 產能</b><span>0.063 → 0.330 kg/hr（燒結重量）</span></div>
+    </div>
+
+    <div class="slides">
+      <figure><img src="compare-fast.png" alt="霧燈飾板列印時間：Fuse 1+ 30W 10 小時，Fuse X1 5 小時"><figcaption>大型單件：霧燈飾板 336.3 × 156.0 × 72.1 mm</figcaption></figure>
+      <figure><img src="compare-big.png" alt="一體成形球閥批量：Fuse 1+ 45 件 14 小時，Fuse X1 358 件 34 小時"><figcaption>批量生產：一體成形球閥 83 × 42 × 43 mm</figcaption></figure>
+      <figure class="wide"><img src="compare-table.png" alt="Fuse 1+ 與 Fuse X1 佔地、成形體積、產能比較表"><figcaption>兩者堆疊密度同為 22%，比較基準一致</figcaption></figure>
+    </div>
+
+    <h3>數據整理</h3>
+    <div class="tbl"><table>
+      <thead><tr><th>項目</th><th>Fuse 1+ 30W</th><th>Fuse X1</th><th>差異</th></tr></thead>
+      <tbody>
+        <tr><td>霧燈飾板（單件）</td><td class="num">10 h</td><td class="num">5 h</td><td class="hi">時間減半</td></tr>
+        <tr><td>球閥滿倉</td><td class="num">45 件 / 13.75 h</td><td class="num">358 件 / 33.5 h</td><td class="hi">件數約 8 倍</td></tr>
+        <tr><td>球閥單件平均工時</td><td class="num">≈ 18.3 分/件</td><td class="num">≈ 5.6 分/件</td><td class="hi">快約 3.3 倍</td></tr>
+        <tr><td>成形體積</td><td class="num">8.2 L</td><td class="num">63 L</td><td class="hi">約 7.5–8 倍</td></tr>
+        <tr><td>機台佔地</td><td class="num">4.8 ft²（≈ 0.45 m²）</td><td class="num">12.2 ft²（≈ 1.13 m²）</td><td>約 2.5 倍</td></tr>
+      </tbody>
+    </table></div>
+    <h3>滿倉列印與冷卻時間（Nylon 12）</h3>
+    <p style="max-width:44em;color:var(--muted);margin-bottom:14px">SLS 列印完成後必須冷卻才能取件，太早取出零件容易翹曲。冷卻分兩段：先在印表機內降到 100°C 以下，再移出成形倉繼續冷卻。</p>
+    <div class="tbl"><table>
+      <thead><tr><th>項目</th><th>Fuse 1+ 30W</th><th>Fuse X1</th></tr></thead>
+      <tbody>
+        <tr><td>滿倉列印時間</td><td class="num">≈ 13.75 h（45 件）</td><td class="num">≈ 33.5 h（358 件）</td></tr>
+        <tr><td>第一段：機內冷卻</td><td>降到 100°C 以下，約數小時</td><td>降到約 100°C，依觸控螢幕預估時間</td></tr>
+        <tr><td>第二段：移出後冷卻</td><td>列印時間的 30–50%<br><span class="sub">滿倉約 4–7 小時</span></td><td>放入 Sift X1，列印時間的 50–150%<br><span class="sub">滿倉約 17–50 小時，堆疊越密越久</span></td></tr>
+        <tr><td>從開始列印到取件</td><td class="hi">約 1 天</td><td class="hi">約 2–3.5 天</td></tr>
+      </tbody>
+    </table></div>
+    <div class="two" style="margin-top:20px">
+      <div class="temp">
+        <h4>取件溫度判斷</h4>
+        <ul class="temps">
+          <li><span class="dot ok"></span><b>低於 50°C</b>　可以取件，翹曲風險最低</li>
+          <li><span class="dot warn"></span><b>50–70°C</b>　可以取件，但較容易翹曲</li>
+          <li><span class="dot bad"></span><b>高於 70°C</b>　不要取出，零件幾乎一定會變形</li>
+        </ul>
+        <p class="sub" style="margin-top:8px">細長、直立擺放的零件與靠近成形倉角落的零件，建議在機內冷卻到 50°C 再取出。Fuse X1 以探針溫度計確認粉堆降到室溫。</p>
+      </div>
+      <div class="note" style="align-self:start"><b>冷卻不會卡住產能</b>　冷卻只占用成形倉，不占用印表機。多準備一個成形倉，一倉冷卻時印表機可以換上另一倉繼續列印。</div>
+    </div>
+    <p style="margin-top:12px;color:var(--muted);font-size:13.5px">天數為依滿倉列印時間套用 Formlabs 建議比例的估算，實際依堆疊密度與零件幾何而定。</p>
+  </div>
+</section>
+
+<section id="use">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">04</div>
+      <h2>大量列印與少量多樣</h2>
+      <p>SLS 不需要支撐，零件可以立體堆疊在粉末裡，兩種用法都適用。差別在於大量列印比的是單件成本與產能，少量多樣比的是交期與彈性。</p>
+    </div>
+    <div class="uses">
+      <article class="use">
+        <div class="use-top"><div class="eyebrow">量產 · 批量零件</div><h3>大量列印</h3><span class="use-fit">建議機型：Fuse X1</span></div>
+        <ul class="feat">
+          <li><b>單件成本低</b>：成形倉排得越滿，機時與粉末攤到每件越少。Fuse X1 一倉 358 個球閥，每件約 5.6 分鐘，Fuse 1+ 約 18 分鐘。</li>
+          <li><b>產能大</b>：燒結產能 0.330 kg/hr，約為 Fuse 1+ 的 5 倍；一個循環約 24–30 小時，符合一天一倉的生產節奏。</li>
+          <li><b>人力少</b>：裝粉、回收、混粉以真空輸送自動完成，Fuse Blast 約 15 分鐘完成一批清潔拋光。</li>
+          <li><b>不用開模</b>：數百到數千件可直接列印，省下模具費與等模時間，設計隨時能改版。</li>
+          <li><b>印表機不閒置</b>：多備一個成形倉，冷卻與下一倉列印同時進行。</li>
+        </ul>
+        <p class="use-watch"><b>注意</b>：單批從列印到取件約 2–3.5 天；成形倉要排滿才划算。</p>
+      </article>
+      <article class="use">
+        <div class="use-top"><div class="eyebrow">打樣 · 治具 · 客製 · 多品項小批</div><h3>少量多樣</h3><span class="use-fit">建議機型：Fuse 1+ 30W，或 Fuse X1 集中排單</span></div>
+        <ul class="feat">
+          <li><b>不同零件同倉列印</b>：不同客戶、不同專案的零件可混在同一倉，PreForm 以單一專案檔管理多個成形倉與印表機。</li>
+          <li><b>交期快</b>：Fuse 1+ 滿倉列印約 14 小時、冷卻約 4–7 小時，今天送件、明天取件，適合設計反覆修改。</li>
+          <li><b>改版成本接近零</b>：改設計只要改檔案，不必修改模具。</li>
+          <li><b>能印大件</b>：Fuse X1 單件最長 713 mm，大型外殼或治具不必分件組裝。</li>
+        </ul>
+        <p class="use-watch"><b>注意</b>：X1 成形倉大，若等湊滿才印會拖慢交期；不湊滿就印，單件成本優勢會降低。</p>
+      </article>
+    </div>
+    <div class="tbl" style="margin-top:24px"><table>
+      <thead><tr><th></th><th>大量列印</th><th>少量多樣</th></tr></thead>
+      <tbody>
+        <tr><td>主要效益</td><td>單件成本、產能</td><td>交期、彈性</td></tr>
+        <tr><td>關鍵指標</td><td>堆疊密度、每件工時</td><td>從送件到取件的時間</td></tr>
+        <tr><td>建議機型</td><td>Fuse X1</td><td>Fuse 1+ 30W，或 X1 集中排單</td></tr>
+        <tr><td>典型應用</td><td>量產件、備品、小批量終端零件</td><td>打樣、治具夾具、客製件</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note" style="margin-top:20px"><b>兩者兼具的搭配</b>　訂單兩種都有時，可以 Fuse X1 負責量產批次、Fuse 1+ 負責急件與打樣，交期與單件成本都能兼顧。</div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-no">05</div>
+      <h2>列印流程</h2>
+      <p>一次完整循環包含約 24 小時的列印，加上列印時間 50–150% 的冷卻。成形倉可在印表機與 Sift X1 間快速交換，一倉冷卻時，印表機可換上另一倉繼續列印。</p>
+    </div>
+
+    <div class="wf" id="workflow">
+      <div class="wf-head">
+        <h3>任何人都能輕鬆上手的工業級工作流程</h3>
+        <p>一小時即可完成安裝，五分鐘即可開始列印。</p>
+      </div>
+      <div class="wf-body">
+        <div class="wf-tabs" role="tablist" aria-label="工作流程步驟">
+          <button class="wf-tab" role="tab" id="wf-t1" aria-controls="wf-p1" aria-selected="true"><span class="wf-n">1</span><span class="wf-name">準備</span><span class="wf-desc">在 PreForm 中擺放零件，並以單一專案檔管理跨成形倉、材料與印表機的整批工作。</span></button>
+          <button class="wf-tab" role="tab" id="wf-t2" aria-controls="wf-p2" aria-selected="false"><span class="wf-n">2</span><span class="wf-name">列印</span><span class="wf-desc">成形倉快速連接、自動裝粉，列印之間不需清潔光學元件。按下列印即可離開。</span></button>
+          <button class="wf-tab" role="tab" id="wf-t3" aria-controls="wf-p3" aria-selected="false"><span class="wf-n">3</span><span class="wf-name">拆包</span><span class="wf-desc">成形倉直接推入 Sift X1，整合式手套箱與壓縮空氣讓取件快速、乾淨，粉末不外散。</span></button>
+          <button class="wf-tab" role="tab" id="wf-t4" aria-controls="wf-p4" aria-selected="false"><span class="wf-n">4</span><span class="wf-name">清潔和拋光</span><span class="wf-desc">在 Fuse Blast 自動清潔與拋光。滾筒籃加大 50%，可放入更大的零件，大型零件也方便取出。</span></button>
+          <button class="wf-tab" role="tab" id="wf-t5" aria-controls="wf-p5" aria-selected="false"><span class="wf-n">5</span><span class="wf-name">補充和裝填粉末</span><span class="wf-desc">以真空輸送系統把用過的粉與新粉送進 Mix Kit，完成粉末更新後供下一次列印使用，裝粉一樣輕鬆。</span></button>
+        </div>
+        <div class="wf-stage">
+          <div class="wf-panel" role="tabpanel" id="wf-p1" aria-labelledby="wf-t1"><video src="wf-1-prepare.mp4" poster="wf-1-prepare.jpg" muted loop playsinline autoplay preload="auto" aria-label="PreForm 準備列印工作"></video></div>
+          <div class="wf-panel" role="tabpanel" id="wf-p2" aria-labelledby="wf-t2" hidden><video src="wf-2-print.mp4" poster="wf-2-print.jpg" muted loop playsinline preload="none" aria-label="在觸控螢幕上開始列印"></video></div>
+          <div class="wf-panel" role="tabpanel" id="wf-p3" aria-labelledby="wf-t3" hidden><video src="wf-3-unpack.mp4" poster="wf-3-unpack.jpg" muted loop playsinline preload="none" aria-label="在 Sift X1 拆包取件"></video></div>
+          <div class="wf-panel" role="tabpanel" id="wf-p4" aria-labelledby="wf-t4" hidden><video src="wf-4-blast.mp4" poster="wf-4-blast.jpg" muted loop playsinline preload="none" aria-label="Fuse Blast 自動清潔拋光"></video></div>
+          <div class="wf-panel" role="tabpanel" id="wf-p5" aria-labelledby="wf-t5" hidden><video src="wf-5-powder.mp4" poster="wf-5-powder.jpg" muted loop playsinline preload="none" aria-label="Mix Kit 補充與裝填粉末"></video></div>
+          <div class="wf-ctrl">
+            <button type="button" id="wf-play" aria-label="暫停影片">暫停</button>
+            <span id="wf-cap">1 / 5　準備</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>完整流程與時間</h3>
+    <div class="flow" role="img" aria-label="流程圖：PreForm 排版，Fuse X1 列印，成形倉推至 Fuse Sift X1 冷卻清粉，零件送 Fuse Blast 噴砂；回收粉送 Mix Kit 混合後以真空輸送回印表機">
+      <svg viewBox="0 0 760 300" font-family="Noto Sans TC, system-ui, sans-serif">
+        <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <g fill="none" stroke="var(--muted)" stroke-width="1.4">
+          <path d="M164 110H212" marker-end="url(#ar)"/>
+          <path d="M352 110H400" marker-end="url(#ar)"/>
+          <path d="M540 110H588" marker-end="url(#ar)"/>
+          <path d="M470 138V212" marker-end="url(#ar)"/>
+          <path d="M400 240H282V140" marker-end="url(#ar)" stroke="var(--accent)" stroke-dasharray="5 4"/>
+        </g>
+        <g font-size="13">
+          <rect x="24" y="82" width="140" height="56" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>
+          <text x="94" y="106" text-anchor="middle" font-weight="700" fill="var(--ink)">PreForm</text>
+          <text x="94" y="125" text-anchor="middle" font-size="11.5" fill="var(--muted)">排版、送出列印</text>
+
+          <rect x="212" y="82" width="140" height="56" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/>
+          <text x="282" y="106" text-anchor="middle" font-weight="700" fill="var(--ink)">Fuse X1</text>
+          <text x="282" y="125" text-anchor="middle" font-size="11.5" fill="var(--ink)">燒結列印、機內冷卻</text>
+
+          <rect x="400" y="82" width="140" height="56" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>
+          <text x="470" y="106" text-anchor="middle" font-weight="700" fill="var(--ink)">Fuse Sift X1</text>
+          <text x="470" y="125" text-anchor="middle" font-size="11.5" fill="var(--muted)">冷卻、清粉、取件</text>
+
+          <rect x="588" y="82" width="140" height="56" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>
+          <text x="658" y="106" text-anchor="middle" font-weight="700" fill="var(--ink)">Fuse Blast</text>
+          <text x="658" y="125" text-anchor="middle" font-size="11.5" fill="var(--muted)">噴砂 → 成品</text>
+
+          <rect x="400" y="212" width="140" height="56" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="1.4"/>
+          <text x="470" y="236" text-anchor="middle" font-weight="700" fill="var(--ink)">Mix Kit</text>
+          <text x="470" y="255" text-anchor="middle" font-size="11.5" fill="var(--muted)">新粉 30% + 回收粉</text>
+
+          <text x="376" y="68" text-anchor="middle" font-size="11.5" fill="var(--muted)">推出成形倉</text>
+          <text x="564" y="68" text-anchor="middle" font-size="11.5" fill="var(--muted)">取出零件</text>
+          <text x="480" y="180" font-size="11.5" fill="var(--muted)">回收舊粉</text>
+          <text x="341" y="262" text-anchor="middle" font-size="11.5" fill="var(--accent)">真空輸送回印表機</text>
+        </g>
+      </svg>
+    </div>
+
+    <ol class="steps">
+      <li><div><h4>檔案準備</h4><p>在 PreForm 匯入 STL / 3MF，自動排版（體積堆疊密度可達 30% 以上），確認粉量與預估時間後一鍵送出。</p></div><div class="noimg"></div></li>
+      <li><div><h4>裝倉與供粉</h4><p>把空的成形倉推入印表機，盲插接頭 5 分鐘內完成。Mix Kit 混好的粉末由真空輸送自動送進印表機。</p></div><img src="still-load.jpg" alt="成形倉裝入印表機"></li>
+      <li><div><h4>列印<span class="tag">≈ 24 h</span></h4><p>確認氮氣與粉末足夠後按下列印，可透過觸控螢幕或 Dashboard 遠端監控。</p></div><img src="still-printer.jpg" alt="Fuse X1 印表機"></li>
+      <li><div><h4>機內冷卻</h4><p>列印結束後自動進入冷卻。等螢幕上的預估時間結束、內部降到約 100°C 才可取出（成形時最高約 200°C）。</p></div><div class="noimg"></div></li>
+      <li><div><h4>移至 Sift X1 冷卻<span class="tag">列印時間 50–150%</span></h4><p>拉出成形倉推入 Sift X1，依堆疊密度再冷卻一段時間，用探針溫度計確認粉堆已降到室溫。</p></div><img src="still-unit.jpg" alt="推動成形倉"></li>
+      <li><div><h4>取件清粉</h4><p>在 Sift X1 密閉手套箱內取出零件，用內建壓縮空氣槍吹除殘粉，未燒結的粉末篩分後回收。</p></div><img src="still-sift.jpg" alt="Fuse Sift X1 取件清粉"></li>
+      <li><div><h4>自動混粉</h4><p>回收粉自動送到 Mix Kit，與新粉依 30% 更新率混合，再自動送回印表機備用。</p></div><img src="still-mix.jpg" alt="Mix Kit 混粉站"></li>
+      <li><div><h4>噴砂處理</h4><p>零件放入 Fuse Blast 自動噴砂、拋光，去除表面殘粉後即可交付，或進行染色等後加工。</p></div><img src="still-blast.jpg" alt="Fuse Blast 噴砂機"></li>
+    </ol>
+  </div>
+</section>
+
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="brandline">
+      <div class="logo-plate"><img src="logo-solidwizard.png" alt="實威國際 SolidWizard" width="360" height="225"></div>
+      <div><b>實威國際 SolidWizard</b><span>應用工程部 整理</span></div>
+    </div>
+  </div>
+</footer>
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.wf-tab'));
+  var panels=[].slice.call(document.querySelectorAll('.wf-panel'));
+  var btn=document.getElementById('wf-play'), cap=document.getElementById('wf-cap');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var paused=reduce, cur=0;
+  function vid(i){return panels[i].querySelector('video');}
+  function setBtn(){btn.textContent=paused?'播放':'暫停';btn.setAttribute('aria-label',paused?'播放影片':'暫停影片');}
+  function show(i){
+    cur=i;
+    tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i?'true':'false');t.tabIndex=k===i?0:-1;});
+    panels.forEach(function(p,k){p.hidden=k!==i;var v=vid(k);if(k!==i){v.pause();}});
+    var v=vid(i);v.preload='auto';try{v.currentTime=0;}catch(e){}
+    if(!paused){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}
+    cap.textContent=(i+1)+' / '+tabs.length+'　'+tabs[i].querySelector('.wf-name').textContent;
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(i);});
+    t.addEventListener('keydown',function(e){
+      var n=null;if(e.key==='ArrowDown'||e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowUp'||e.key==='ArrowLeft')n=(i-1+tabs.length)%tabs.length;
+      if(n!==null){e.preventDefault();show(n);tabs[n].focus();}
+    });
+  });
+  btn.addEventListener('click',function(){paused=!paused;setBtn();var v=vid(cur);if(paused)v.pause();else{var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}});
+  if(reduce){vid(0).removeAttribute('autoplay');vid(0).pause();}
+  setBtn();show(0);
+})();
+</script>
+
+
+</body></html>
