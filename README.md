@@ -16,7 +16,6 @@ Formlabs 3D 列印與 SCANOLOGY 3D 掃描產品導覽網頁版。
 
 - `downloads/index.html`：公開下載頁，網址 https://coffee-who.github.io/product-guide/downloads/
 - `downloads/form4/`：Form 4 系列的產品網頁（html、zip）與介紹影片（橫版、直版），不含聯絡人與價格
-- `downloads/form4/custom.html`、`custom.js`：自選內容頁，勾選主題後產生新的單一 HTML 或 zip。直接讀 `Formlabs-Form4-guide.html`，不用另外更新內容；導覽檔的程式結構改寫時要重新測試
 - `downloads/scan/`：3D 掃描解決方案導覽（SCANOLOGY、Artec 3D、Geomagic Control X／Design X）的單檔網頁（html、zip）
 - `downloads/form4/motion/`：Form 4 系列動態產品頁（已移除聯絡人與分機）
 - `downloads/fusex1/`：Fuse X1 導入指南（公開版，不含鋪粉機構的內部剖視圖）
