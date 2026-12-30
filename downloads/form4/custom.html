@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Form 4 系列 自選內容｜實威國際</title>
+<meta name="description" content="勾選需要的主題，產生只含所選內容的 Form 4 系列產品導覽 HTML 檔。">
+<style>
+:root{--or:#ff6a1f;--ink:#15171a;--mut:#5c636b;--line:#dfe2e5;--bg:#f3f4f5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);height:100vh;height:100dvh}
+.rail{background:#15171a;color:#e8eaec;display:flex;flex-direction:column;min-height:0}
+.rh{padding:20px 22px 14px;border-bottom:1px solid #2a2d31}.rh b{display:block;font-size:26px;line-height:1.3;color:#fff}
+.all{display:flex;gap:8px;margin-top:12px}
+.all button{font:inherit;font-size:14px;font-weight:700;color:#fff;background:#24272b;border:1px solid #3a3e44;border-radius:8px;min-height:44px;flex:1;cursor:pointer}
+.list{overflow:auto;padding:8px 8px 20px;flex:1;scrollbar-color:#555 #15171a}
+fieldset{border:0;margin:0;padding:0}legend{color:#9aa1a9;font-size:14px;padding:12px 14px 4px}
+label{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 14px;border-radius:8px;cursor:pointer;font-weight:600;color:#aab0b7}
+label:hover{background:#202327}label:has(:checked){color:#fff}
+input{width:20px;height:20px;flex:none;accent-color:var(--or);margin:0;cursor:pointer}
+label i{font:14px ui-monospace,Consolas,monospace;color:#8d949c;width:20px}
+main{padding:40px clamp(20px,5vw,72px);overflow:auto}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.top img{height:40px;flex:none}
+h1{margin:0;font-size:clamp(25px,3.4vw,36px);line-height:1.3}.sub{margin:6px 0 28px;color:var(--mut);max-width:60ch}
+h2{font-size:18px;margin:0 0 8px}
+.out{list-style:none;margin:0 0 28px;padding:0;border-top:1px solid var(--line);max-width:640px}
+.out li{padding:7px 2px;border-bottom:1px solid var(--line);display:flex;gap:14px}.out li span{color:var(--mut);width:24px}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+.act button{font:inherit;font-weight:700;border-radius:10px;padding:10px 20px;min-height:48px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.act .p{background:var(--or);border-color:var(--or)}.act button:disabled{opacity:.45;cursor:not-allowed}
+#msg{margin:14px 0 0;min-height:1.7em;color:var(--mut)}#msg.e{color:#b3261e;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media(max-width:860px){.app{display:block;height:auto}.list{overflow:visible}main{padding:28px 20px 40px}.top img{height:32px}}
+</style></head><body>
+<div class="app">
+<div class="rail"><div class="rh"><b>Form 4 系列</b><div class="all"><button type="button" id="all">全選</button><button type="button" id="none">全部取消</button></div></div>
+<form class="list" id="list"></form></div>
+<main>
+<div class="top"><h1>勾選內容，產生 HTML</h1><img src="../logo.webp" alt="實威國際 SolidWizard"></div>
+<p class="sub">在選單勾選要放進檔案的主題。沒勾的主題、圖片和影片不會放進檔案，下載後不用連網就能開啟。</p>
+<h2 id="cnt"></h2><ol class="out" id="out"></ol>
+<div class="act"><button type="button" class="p" id="dl" disabled>下載 HTML</button><button type="button" id="zip" disabled>下載 zip（LINE 用）</button><button type="button" id="pre" disabled>先預覽</button></div>
+<p id="msg" role="status">讀取導覽內容中…</p>
+</main></div>
+<script src="custom.js"></script>
+</body></html>
